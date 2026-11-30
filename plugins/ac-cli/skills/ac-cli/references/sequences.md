@@ -58,8 +58,10 @@ Step types: `message` (email, template or AI prompt) · `delay` (value + unit: d
 
 ```bash
 ac sequences recipients list <sequence-id> [--status pending] [--step-id <id>] [--limit N] [--offset N]  # every recipient without --limit
-ac sequences recipients add <sequence-id> --prospect-ids id1,id2,id3
+ac sequences recipients add <sequence-id> --prospect-ids id1,id2,id3   # CRM person IDs
 ac sequences recipients add <sequence-id> --crm-list-id <list-id>
+ac sequences recipients add <sequence-id> --signals-prospect <prospect-id> \
+  --signals-person <prospect-id>:<person-id> --signals-named <prospect-id>:<signal-id>   # Signals people, saved to the CRM in the same call
 ac sequences recipients add <sequence-id> --prospect-ids id1 --reenroll   # re-add previously-removed
 ac sequences recipients add <sequence-id> --source '{"type":"explicit","prospect_ids":["..."]}' # Advanced
 ac sequences recipients remove <sequence-id> <recipient-id> [--yes]
