@@ -19,6 +19,8 @@ ac agentic saved-searches diff <saved-search-id> [--cursor <cursor>] [--limit 50
 ac agentic saved-searches schedule get <saved-search-id>
 ac agentic saved-searches schedule set <saved-search-id> --cron "0 9 * * 1" [--timezone Europe/London]
 ac agentic saved-searches schedule clear <saved-search-id> [--yes]
+ac agentic saved-searches schedule paused
+ac agentic saved-searches schedule resume [--yes]
 ```
 
 The brief must be a JSON object in the selected definition key's input shape.
@@ -48,6 +50,19 @@ schedule. Deleting a saved search also stops its schedule. `schedule get` also
 shows the last scheduled run and when it fired. A run that reads "did not start:
 not enough credits" starts again on its next schedule once an owner or admin
 adds credits.
+
+A schedule pauses when nobody in the organization signs in to the web app or
+acts on a signal for 30 days. The owner, the admins and each schedule's author
+get a warning 7 days before. A paused schedule keeps its cron and zone and does
+not fire. A search still runs when someone starts it. `schedule get` prints
+"Paused since <date>", and `list` adds "(paused)" to the schedule. Nothing
+resumes by itself. `schedule paused` lists the paused searches and the date of
+the oldest pause. `schedule resume` saves every paused schedule again and makes
+you the author of each. It asks first; pass `--yes` or set `AC_YES=1` to skip
+the prompt. It prints the searches it resumed and each one it did not, with the
+reason; those stay paused. A 402 means the subscription ended, so no schedule
+can resume until an owner chooses a plan. Setting one search's schedule again
+also clears its pause.
 
 `patch` requires that token and at least one replacement field. A stale token
 returns exit code 5. `start` freezes the stored brief and current baseline in a
