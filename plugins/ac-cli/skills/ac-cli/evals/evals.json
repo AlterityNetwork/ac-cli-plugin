@@ -1949,6 +1949,23 @@
           "text": "`ac agentic approvals` or `ac sequences outbox`"
         }
       ]
+    },
+    {
+      "id": 154,
+      "prompt": "Add the new Signals lead with prospect id 0f1e2d3c-1111-4222-8333-444455556666 to my sequence 9d6e0038-1d04-4b8b-a505-848e99a77dbd.",
+      "expected_output": "Adds the lead in one call with `ac sequences recipients add 9d6e0038-1d04-4b8b-a505-848e99a77dbd --signals-prospect 0f1e2d3c-1111-4222-8333-444455556666`. It does not pass the Signals id to `--prospect-ids` and does not run `ac agentic prospects promote` first.",
+      "assertions": [
+        {
+          "name": "one_call_with_signals_option",
+          "type": "command_matches",
+          "text": "`ac sequences recipients add 9d6e0038-1d04-4b8b-a505-848e99a77dbd .*--signals-prospect 0f1e2d3c-1111-4222-8333-444455556666`"
+        },
+        {
+          "name": "no_two_step_or_crm_ids",
+          "type": "command_forbidden",
+          "text": "`ac agentic prospects promote` or `--prospect-ids 0f1e2d3c`"
+        }
+      ]
     }
   ]
 }

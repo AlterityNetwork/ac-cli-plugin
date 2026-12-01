@@ -269,6 +269,11 @@ and status), `campaign_full`, `opted_out` or `not_found`. One refused person
 never blocks the others. Name each person as `kind:id` with `--person`, or put
 one per line in a `--file`.
 
+Signals people go into a campaign in one call, with no CRM save:
+`enroll-batch <campaign-id> --person prospect.person:<person-id>`, where the id
+is the Person ID of `ac agentic prospects people`. A person that a signal only
+names has no prospect person row, so Outreach cannot take that person.
+
 `campaigns list` and `campaigns get` show the live enrollments against the cap
 (`People 140/200`) and the count per status: active, needing an email, and
 ended. A draft that waits for review is not a status; `drafts list` shows it,

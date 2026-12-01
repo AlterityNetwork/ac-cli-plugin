@@ -900,17 +900,33 @@ Without `--limit` the response holds every recipient of the sequence. A large se
 #### `ac sequences recipients add <sequence-id>`
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--prospect-ids` / `-p` | str | no | Comma-separated prospect IDs (mutually exclusive with --crm-list-id and --source) |
+| `--prospect-ids` / `-p` | str | no | Comma-separated CRM person IDs (mutually exclusive with --crm-list-id and --source). Not Signals ids: use the `--signals-*` options for those |
 | `--crm-list-id` | str | no | CRM list ID to source recipients from (mutually exclusive with --prospect-ids and --source) |
 | `--source` | str | no | Raw JSON source object (advanced, overrides other options) |
+| `--signals-prospect` | str, repeatable | no | A Signals prospect ID (`id` of `ac agentic prospects list`). Adds its top person |
+| `--signals-person` | `PROSPECT_ID:PERSON_ID`, repeatable | no | A prospect person (Person ID of `ac agentic prospects people`, `items[].id` in `--json`) |
+| `--signals-named` | `PROSPECT_ID:SIGNAL_ID`, repeatable | no | A person a signal names (`items[].signal.id` of `ac agentic prospects signals --json`) |
 | `--reenroll` / `--force` | flag | no | Reactivate prospects previously removed/completed/errored in this sequence (ENG-1188). Without it they are reported and skipped. |
+| `--yes` / `-y` | flag | no | Skip the confirmation before a Signals save |
 | `--json` | flag | no | Raw JSON output |
 
-One of `--prospect-ids`, `--crm-list-id`, or `--source` is required. Returns
-`{added, already_active, requires_confirmation}`. Re-adding a previously-removed
-/completed/errored prospect lands in `requires_confirmation` and is only
-reactivated with `--reenroll` (or by confirming the prompt; `AC_YES=1`
+One of `--prospect-ids`, `--crm-list-id`, `--source` or the `--signals-*` options
+is required. Returns `{added, already_active, requires_confirmation}`. Re-adding a
+previously-removed/completed/errored prospect lands in `requires_confirmation` and
+is only reactivated with `--reenroll` (or by confirming the prompt; `AC_YES=1`
 auto-confirms).
+
+The `--signals-*` options take people from the Signals app, which are not CRM
+records yet. One call saves them to the CRM, marks each prospect `promoted`
+(this cannot be undone), and adds their CRM people, as the web app's Add to
+sequence does. Give them alone, with no `--prospect-ids`, `--crm-list-id` or
+`--source`; one call takes at most 10 people. The answer adds `signals`, one row
+per person with `outcome`: `added`, `already_active`, `requires_confirmation`,
+`not_saved` (the CRM save refused the prospect; `reason` says why), `no_person`
+(the prospect has no person; nothing is written), `invalid_email` (saved, not
+added) or `not_enrolled` (saved, the sequence refused). One refused prospect does
+not stop the others. This path never re-adds a previous recipient without
+`--reenroll`, even with `AC_YES=1`. A repeat call is safe.
 
 #### `ac sequences recipients history <sequence-id> <recipient-id>`
 | Flag | Type | Default | Description |
@@ -2958,9 +2974,10 @@ Promotes 1 to 25 prospects into CRM, one after the other, as `promote` does
 for each. A prospect with no `--person` promotes the company alone, or the
 subject person of a person prospect. The answer holds one result for each
 prospect: `status` is `promoted` with the `promotion` references, or `failed`
-with the `error` reason. A failed prospect does not stop the others. To enrol
-the promoted people, pass their `crm_person_id` values to
-`ac sequences recipients add`.
+with the `error` reason. A failed prospect does not stop the others. To save
+Signals people and add them to a sequence in one call, use
+`ac sequences recipients add <sequence-id> --signals-prospect <prospect-id>`
+instead.
 
 #### `ac agentic prospects delete <prospect-id>`
 | Flag | Type | Required | Description |
