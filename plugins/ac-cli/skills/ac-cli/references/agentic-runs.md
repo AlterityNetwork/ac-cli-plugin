@@ -72,6 +72,16 @@ ac agentic runs start --key signals.search \
   --idempotency-key signals-people-42 --json
 ```
 
+To search for people, start `people.search` with free text. `query` is required and
+may name companies. Optional `filters`: `titles`, `seniority`, `locations`,
+`strict_location` (default false) and `target` (1–100, default 10).
+
+```bash
+ac agentic runs start --key people.search \
+  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"seniority":["head"],"locations":["London"],"target":10}}' \
+  --idempotency-key people-search-42 --json
+```
+
 For a person event, start `people.signals`. Discovery is the default. To
 research a known people list, use `"source":"people_set"` with 1–10 people;
 the Run excludes people outside that list. `brief.employer_criteria` optionally
