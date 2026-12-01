@@ -52,9 +52,9 @@ not enough credits" starts again on its next schedule once an owner or admin
 adds credits.
 
 A schedule pauses when nobody in the organization signs in to the web app or
-acts on a signal for 30 days. The owner, the admins and each schedule's author
-get a warning 7 days before. A paused schedule keeps its cron and zone and does
-not fire. A search still runs when someone starts it. `schedule get` prints
+acts on a signal for a set period, 30 days by default. The owner, the admins
+and each schedule's author get a warning before the pause, 7 days by default.
+A paused schedule keeps its cron and zone and does not fire. A search still runs when someone starts it. `schedule get` prints
 "Paused since <date>", and `list` adds "(paused)" to the schedule. Nothing
 resumes by itself. `schedule paused` lists the paused searches and the date of
 the oldest pause. `schedule resume` saves every paused schedule again and makes
