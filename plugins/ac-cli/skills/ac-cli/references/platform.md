@@ -5,10 +5,10 @@ For full flag tables see `commands.md` (Platform section).
 ## Agentic Saved Searches
 
 ```bash
-ac agentic saved-searches create --key signals.search --name "UK fintech" --brief '{"icp":"UK fintech firms","persona":{"titles":["CTO"],"country_codes":["GB"]}}'
+ac agentic saved-searches create --key signals.search --name "UK fintech" --brief '{"query":"UK fintechs that raised a Series A","filters":{"signal_types":["funding_round"],"recency":"3m","countries":["GB"]},"target":10}'
 ac agentic saved-searches create --key people.signals --name "New marketing leaders" --brief '{"signal_recency":"1m","brief":{"icp":"New marketing leaders"}}'
 ac agentic saved-searches create --key company.search --name "UK mid-market" --brief '{"filters":{"country_codes":["GB"]}}'
-ac agentic saved-searches create --key signals.search --name "Watched accounts" --brief '{"icp":"Any recent sales signal at the company"}' --watch-list-id <crm-list-id>
+ac agentic saved-searches create --key signals.search --name "Watched accounts" --brief '{"query":"Any recent sales signal at the company"}' --watch-list-id <crm-list-id>
 ac agentic saved-searches list --key signals.search [--cursor <cursor>] [--limit 50]
 ac agentic saved-searches list --key signals.search --key people.signals
 ac agentic saved-searches get <saved-search-id>
@@ -30,14 +30,13 @@ For `people.signals`, save the complete input with a nested `brief.icp` and
 optional `signal_recency` (`"1w"`, `"1m"`, `"3m"`, `"6m"`, `"12m"`, or `"24m"`),
 `brief.persona`, `brief.persona_description`, and `brief.employer_criteria`.
 For a known people list, include `"source":"people_set"` and 1–10 `people`
-references. For `signals.search`, the
-saved brief must contain a non-empty `icp` string or a non-empty
-`company_criteria` array. It also requires a `persona` object.
-Use `titles`, `departments`, `seniority` and `country_codes` lists. Supply at least one list.
-Each list contains 1 to 20 unique values. Omit unused lists; do not send null or empty lists.
-Text values contain 1 to 1,000 characters. Country codes use uppercase ISO alpha-2 values.
-Values use OR within each list and AND between fields. The complete execution input must also fit the byte limits.
-Do not infer a country from free-text location or convert a title family into exact titles.
+references. For `signals.search`, save the v3 input: a required `query` and
+optional `filters` (`signal_types`, `recency`, `countries`, `industries`,
+`size`) and `target` (1 to 25). The 12 signal types, `other` and the recency
+values are in `agentic-runs.md`. A saved brief carries no `companies`: the watch list comes from
+`--watch-list-id`, which holds up to 25 companies. The saved-search `description` shows the brief's `query`.
+A start from a saved search refuses a bad list with exit code 2 and
+`{code, message}`: `watch_list_not_found`, `watch_list_empty` or `watch_list_too_large`.
 `list` omits the brief. Use `get` when you
 need the full brief or the current `updated_at` write token.
 
@@ -653,7 +652,7 @@ chats only, so a draft conversation never appears in the chat list.
 ac agentic conversations create --title Signals \
   --draft-key signals.search --draft-key people.signals
 ac agentic conversations send <conversation-id> "UK fintechs that raised a Series B" \
-  --draft '{"definition_key": "signals.search", "input": {"source": "discovery"}}'
+  --draft '{"definition_key": "signals.search", "input": {"query": "UK fintechs that raised a Series B"}}'
 ac agentic conversations messages <conversation-id> --json
 ```
 

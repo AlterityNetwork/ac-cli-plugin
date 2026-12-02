@@ -2577,7 +2577,7 @@ so a Signals brief and a People brief have different shapes.
 |------|------|----------|-------------|
 | `--key` | str | yes | `signals.search`, `people.signals`, `people.search` or `company.search` |
 | `--name` | str | yes | Saved-search name, 1 to 200 characters after trim |
-| `--brief` | JSON object | yes | Full brief, in the input shape the definition publishes |
+| `--brief` | JSON object | yes | Full brief, in the input shape the definition publishes. For `signals.search`: `{"query", "filters": {"signal_types", "recency", "countries", "industries", "size"}, "target"}` (types and recency in `agentic-runs.md`) |
 | `--watch-list-id` | str | no | CRM list of companies to watch. Sent only when given. |
 | `--source-list` | str, repeatable | no | CRM list kept in sync: each Run reads its current members |
 | `--source-list-fixed` | str, repeatable | no | CRM list kept as a fixed set: the server keeps the members it has now |
@@ -2585,9 +2585,9 @@ so a Signals brief and a People brief have different shapes.
 | `--json` | flag | no | Raw saved-search detail |
 
 Only a `signals.search` saved search can watch a list. A saved search with a
-`watch_list_id` watches the company members of one CRM list, up to 50. Each Run
-checks every company on the list and does not discover companies outside the list. Its brief needs an
-`icp` and no `company_criteria`. The API refuses a bad list with exit code 2 and
+`watch_list_id` watches the company members of one CRM list, up to 25. Each Run
+checks every company on the list and does not discover companies outside the list. Its brief
+needs a `query`; the list supplies the companies. The API refuses a bad list with exit code 2 and
 one of the codes `watch_list_not_supported`, `watch_list_not_found`,
 `watch_list_empty` or `watch_list_too_large`. `get` shows the list as `Watch list`.
 
@@ -4188,7 +4188,7 @@ returns 403. Use `--json` to read the input and output schemas.
 
 | Flag | Type | Required | Purpose |
 |---|---|---|---|
-| `--units` | Integer | One of three | Price this many companies or people. 0 prices a discovery run. |
+| `--units` | Integer | One of three | Price this many companies. |
 | `--input` | JSON object | One of three | Price this run input. |
 | `--saved-search-id` | String | One of three | Price a run of this saved search, with the members its list holds now. |
 | `--cron` | String | No | Add the runs and credits of 30 days on this schedule. |

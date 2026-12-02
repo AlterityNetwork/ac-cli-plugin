@@ -56,21 +56,50 @@ else `complete`.
 A name that matches more than one company returns the best match with
 `match.how` set to `agent`. The result lists no candidates.
 
-A `signals.search` bounded set (`"source":"company_set"`) names companies, people
-or both. A company reference carries one of `intel_company_id`, `prospect_id`,
-`domain` or `linkedin_url`, with an optional `name`, or a `name` alone that the
-Run researches. A person carries `linkedin_url`, or `full_name` with `email`,
-`domain` or `company_name`, plus an optional `title`. The Run seeds each
-person's company from the domain, the work email host or the company name, and
-the result carries `skipped_companies`, `skipped_people` and one
-`supplied_people` outcome per person (`signal_recorded`, `no_signal`,
-`no_profile` or `employer_mismatch`).
+### Signals Search (contract version 3)
+
+`signals.search` finds companies by a dated event: a funding round, a new
+marketing leader, a launch, an expansion. `query` is required (1 to 2000
+characters): the events to find, in free text. Everything else is optional.
+
+- `filters.signal_types`: any of `funding_round`, `acquisition`, `layoff`,
+  `hired_growth_role`, `new_marketing_leader`, `executive_change`,
+  `product_launch`, `market_expansion`, `strategic_partnership`,
+  `rebrand_or_relaunch`, `paid_campaign_launch`, `new_tech_stack` or `other`. Leave it out
+  to allow the twelve listed types. `other` is never allowed unless you pick it,
+  and then `query` must name the event in 10 characters or more.
+- `filters.recency`: `"1w"`, `"1m"`, `"3m"` (default), `"6m"` or `"12m"`.
+- `filters.countries` (ISO alpha-2), `filters.industries` and `filters.size`
+  (employee bands from `1-10` to `10001+`).
+- `companies`: a watch list of 1 to 25 companies, each with a `name`, a `domain`
+  or a `linkedin_url`. The Run checks those companies and no others.
+- `target`: how many companies to find, 1 to 25 (default 10).
 
 ```bash
 ac agentic runs start --key signals.search \
-  --input '{"source":"company_set","brief":{"icp":"Leadership changes"},"people":[{"full_name":"Ada Lovelace","email":"ada@acme.com","title":"CTO"}]}' \
-  --idempotency-key signals-people-42 --json
+  --input '{"query":"UK fintechs that raised a Series A","filters":{"signal_types":["funding_round"],"recency":"3m","countries":["GB"]},"target":10}' \
+  --idempotency-key signals-search-42 --json
+ac agentic runs start --key signals.search \
+  --input '{"query":"Any new marketing leader","companies":[{"domain":"acme.com"},{"name":"Globex"}]}' \
+  --idempotency-key signals-watch-42 --json
 ```
+
+The input takes only the fields above. A saved
+search's trigger adds `saved_search_id`; do not set it by hand.
+
+The result is under `result.signals_search`: `contract_version` (3), `status`
+(`complete`, `partial`, `empty` or `failed`), `stop_reason`, `items` and, for a
+watch list, `last_checks`. Each item is one signal of one company: `company`,
+`domain`, `type`, `event_date`, `title`, `source_url`, `fit` (`high` or `medium`),
+`is_new`, and the `result_id`, `score`, `company_score`, `prospect_id` and
+`named_person` of the row. `ac agentic runs items <run-id>` lists the rows as they arrive.
+
+The Run finds signals only. Two handoffs are separate Runs that you start:
+
+- Find people at the companies: `people.search` with `query` naming the persona and
+  the companies (up to 20), or `ac agentic prospects find-people <prospect-id>`.
+- Enrich the companies: `company.enrich` with `{"kind":"search_result","run_id":"<signals run>","result_id":"<result_id>"}`
+  or a `domain` reference.
 
 To search for people, start `people.search` with free text. `query` is required and
 may name companies. Optional `filters`: `titles`, `seniority`, `locations`,
@@ -109,7 +138,7 @@ Neither flag is part of the request identity.
 
 ```bash
 ac agentic runs start --key signals.search \
-  --input '{"source":"discovery","brief":{"icp":"Raised a seed round"}}' \
+  --input '{"query":"Raised a seed round"}' \
   --title "Joyvie lookalikes" --saved-search-id <saved-search-id> \
   --idempotency-key signals-named-42 --json
 ```
@@ -141,14 +170,13 @@ ends `partial` at its next checkpoint, with `partial_reason` `budget_exhausted`.
 
 ## Estimate the credits of a run
 
-A `signals.search` run pays one price for each company or person it checks,
-and one price for a discovery run. Tokens and enrichment inside the run are
-free. The prices can change, so read them from the estimate
+A `signals.search` run pays one price for each company it delivers. Tokens
+and enrichment inside the run are free. The prices can change, so read them from the estimate
 (`credits_per_unit`, `credits_per_run`), not from this page:
 
 ```bash
 ac agentic definitions startable-estimate signals.search --units 48 --json
-ac agentic definitions startable-estimate signals.search --input '{"source":"discovery","brief":{"icp":"Raised a seed round"}}'
+ac agentic definitions startable-estimate signals.search --input '{"query":"Raised a seed round","target":10}'
 ac agentic definitions startable-estimate signals.search --saved-search-id <saved-search-id> \
   --cron "0 9 * * 1" --timezone Europe/London
 ```
@@ -216,8 +244,7 @@ the `people.signals` Runs in one page, and the title of each.
 
 Each Run carries a `title`: the name a person gave the Run (`custom_title`).
 On a list that names `signals.search`, `people.signals`, or both, a Run with no
-name takes the name of its saved search, else the first sales-signal
-criterion, the ICP, or the target-company text. Every other Run with no name
+name takes the name of its saved search, else its `query`. Every other Run with no name
 answers `title: null`. `saved_search_id` is null for a manual
 search. `saved_search_name` is null for a manual search and for a saved search
 that was deleted.
@@ -264,7 +291,7 @@ with `ac agentic runs get <run-id>`, and the people with
 results the run page lists. The API counts it on any list, for a succeeded
 `signals.search`, `people.signals`, `company.search` or `people.search` Run. A
 Company Search or People Search Run counts the items of its result. A Signals
-or People Signals Run counts the prospects its result names that still exist
+Search or People Signals Run counts the prospects its result names that still exist
 and are not dismissed, so the count falls when a person dismisses or deletes
 one. Every other Run carries null.
 Zero is a search that found nothing, so do not read null as zero. Run detail

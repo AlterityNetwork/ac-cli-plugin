@@ -48,20 +48,22 @@ ac workflows run-companies list <workflow-id> --json
 ac workflows run-companies add-to-crm <workflow-id> --company-ids id1,id2
 ```
 
-## Signals: search for signals on a list of contacts
+## Signals: search for signals on a list of companies
 
 ```bash
-# 1. Parse the contacts CSV; each row carries a name, an email and the company domain
-ac workflows csv-parse-people contacts.csv --json
-
-# 2. Start a Signals search that names those people. A person needs a LinkedIn
-#    profile URL, or a full name with an email, a domain or a company name.
+# 1. Start a Signals search over a watch list of up to 25 companies
 ac agentic runs start --key signals.search \
-  --input '{"source":"company_set","brief":{"icp":"Leadership changes"},"people":[{"full_name":"Ada Lovelace","email":"ada@acme.com","title":"CTO"},{"linkedin_url":"https://www.linkedin.com/in/ada"}]}' \
-  --idempotency-key signals-contacts-42 --json
+  --input '{"query":"Leadership changes","filters":{"signal_types":["executive_change","new_marketing_leader"],"recency":"6m"},"companies":[{"domain":"acme.com"},{"name":"Globex"}]}' \
+  --idempotency-key signals-watch-42 --json
 
-# 3. Read the result: skipped rows and the outcome of each supplied person
-ac agentic runs get <run-id> --json | jq '.result | {skipped_companies, skipped_people, supplied_people}'
+# 2. Read the signal rows and the check of each watched company
+ac agentic runs get <run-id> --json | jq '.result.signals_search | {status, items, last_checks}'
+
+# 3. Hand off: find people at the companies, or enrich them, as separate runs
+ac agentic runs start --key people.search \
+  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"target":10}}' --json
+ac agentic runs start --key company.enrich \
+  --input '{"subjects":[{"kind":"domain","value":"acme.com"}]}' --json
 ```
 
 ## Workflows: Review and import discovered people
