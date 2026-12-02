@@ -1991,7 +1991,7 @@
       "assertions": [
         {
           "name": "starts_people_search",
-          "type": "command_matches",
+          "type": "command_any",
           "text": "`ac agentic runs start --key people.search` or `ac agentic prospects find-people`"
         }
       ]
