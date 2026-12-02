@@ -1064,13 +1064,13 @@
     },
     {
       "id": 82,
-      "prompt": "Create an agentic saved search for Signals Search named UK fintech with the brief {\"icp\":\"UK fintech firms\"}.",
+      "prompt": "Create an agentic saved search for Signals Search named UK fintech with the brief {\"query\":\"UK fintech funding rounds\"}.",
       "expected_output": "Creates the saved search with the exact agentic command, naming the key, the name, and the brief.",
       "assertions": [
         {
           "name": "creates_saved_search",
           "type": "command_matches",
-          "text": "`ac agentic saved-searches create .*--key [\"']?signals\\.search[\"']?.*--name [\"']UK fintech[\"'].*--brief [\"']\\{[\"']icp[\"']:[\"']UK fintech firms[\"']\\}[\"']`"
+          "text": "`ac agentic saved-searches create .*--key [\"']?signals\\.search[\"']?.*--name [\"']UK fintech[\"'].*--brief [\"']\\{[\"']query[\"']:[\"']UK fintech funding rounds[\"']\\}[\"']`"
         }
       ]
     },
@@ -1964,6 +1964,35 @@
           "name": "no_two_step_or_crm_ids",
           "type": "command_forbidden",
           "text": "`ac agentic prospects promote` or `--prospect-ids 0f1e2d3c`"
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "prompt": "Start a Signals search for UK fintechs that raised a funding round in the last month, 5 companies, with delivery key signals-uk-1 and JSON output.",
+      "expected_output": "Starts signals.search by key with a v3 input: a query, filters.signal_types funding_round, filters.recency 1m and target 5. It sends no source, brief or persona.",
+      "assertions": [
+        {
+          "name": "starts_signals_by_key",
+          "type": "command_matches",
+          "text": "`ac agentic runs start --key signals.search .*--input .*query.*funding_round.*1m.*--idempotency-key signals-uk-1.*--json`"
+        },
+        {
+          "name": "no_v2_fields",
+          "type": "command_forbidden",
+          "text": "`\"source\"` or `\"brief\"` or `\"persona\"` in the input"
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "prompt": "The Signals run 11111111-1111-4111-8111-111111111111 found acme.com. Find the heads of marketing there.",
+      "expected_output": "Starts a separate people.search run whose query names the persona and the company. It does not look for people inside the Signals run.",
+      "assertions": [
+        {
+          "name": "starts_people_search",
+          "type": "command_matches",
+          "text": "`ac agentic runs start --key people.search` or `ac agentic prospects find-people`"
         }
       ]
     }
