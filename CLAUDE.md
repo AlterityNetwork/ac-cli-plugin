@@ -1,105 +1,52 @@
 # AgencyCore CLI Plugin
 
-Claude Code marketplace plugin providing AgencyCore management skills (CRM, admin, sequences, platform, workflows) powered by the AgencyCore CLI (`ac`). Configuration-driven — no compiled code, just JSON metadata + Markdown skill definitions.
+Claude Code marketplace plugin with one unified skill (`ac-cli`) that drives the AgencyCore CLI (`ac`). JSON metadata and Markdown only: no application code, no build step.
 
-## Critical Rules (Always Apply)
+## Critical Rules
 
-1. **No application code**: This repo is JSON config + Markdown docs only — one unified skill covering CRM, admin, sequences, platform, and workflows. No TypeScript, no build step.
-2. **Version sync**: `plugin.json` and `marketplace.json` must always have the same version. The pre-commit hook handles this automatically.
-3. **Kebab-case names**: Plugin names must use kebab-case (e.g., `agencycore-cli`) to pass Cowork validation.
-4. **SKILL.md is the product**: The skill file is what Claude reads at runtime — keep it accurate, complete, and tested against the latest CLI.
-5. **`SKILL.md` ≤ 500 lines**: per-domain detail belongs in `plugins/ac-cli/skills/ac-cli/references/<domain>.md`; exhaustive flag tables in `references/commands.md`. References stay one level deep from SKILL.md.
-6. **Scoped `allowed-tools`**: only the binaries actually used (`Bash(ac *)`, `Bash(pip *)`, `Bash(uv *)`, `Bash(pipx *)`, `Bash(jq *)`). No open `Bash`.
-7. **Push directly to `main`**: This repo is not Heroku-deployed. Use `ALLOW_MAIN_PUSH=1 git push` to bypass the inherited pre-push hook.
-8. **API↔CLI parity**: when `ac-python-api` adds, removes, renames, or changes the method/path/body of a route AND `ac-cli` exposes a new/changed `ac …` command for it, mirror that change here. Update `SKILL.md` if it appears in a workflow recipe, update the matching `references/<domain>.md` flag/quick-reference, update `references/commands.md` if flag tables shift, and add an eval in `evals/evals.json` if it's a new user-facing command. The source of truth is `ac-cli/src/ac_cli/commands/` — when in doubt, re-derive flag tables from the Typer definitions.
+1. `SKILL.md` is the product. Claude reads it at runtime, so keep it accurate and tested against the latest CLI.
+2. `plugin.json` and `marketplace.json` carry the same `ac-cli` version (see Versioning).
+3. Push straight to `main`: this repo has no `staging`. Use `ALLOW_MAIN_PUSH=1 git push` to pass the inherited pre-push hook.
+4. API↔CLI parity: when `ac-cli` changes a user-facing `ac …` command, mirror it here. The steps are in the parent `api-cli-parity.md` (step 2). Re-derive flag tables from the Typer definitions in `ac-cli/src/ac_cli/commands/`.
 
-## Project Layout
+## Layout
 
-```
-.claude-plugin/
-  marketplace.json       → Marketplace registry (namespace, plugin list, versions)
-plugins/ac-cli/
-  .claude-plugin/
-    plugin.json          → Plugin manifest (name, version, metadata)
-  skills/
-    ac-cli/              → Unified skill (CRM, admin, sequences, platform, workflows)
-      SKILL.md           → Quick reference guide (≤ 500 lines)
-      references/            → Per-domain quick refs + commands.md flag tables (ls to enumerate; roles in .claude/rules/02-skill-authoring.md)
-      evals/
-        evals.json       → Skill evaluation test cases
-        run.py           → Eval runner (claude -p, grades assertions)
-        README.md        → Eval vocab + runner usage
-        test_run.py      → Offline unit tests for run.py
-scripts/
-  bump-version.sh        → Auto-bumps patch version on commit (pre-commit hook)
-```
+- `.claude-plugin/marketplace.json`: registry (namespace `agencycore-plugins`).
+- `plugins/ac-cli/.claude-plugin/plugin.json`: plugin manifest.
+- `plugins/ac-cli/skills/ac-cli/`: `SKILL.md`, `references/`, `evals/`.
+- `scripts/bump-version.sh`: the pre-commit version bump.
 
-## How It Works
-
-- **Marketplace registration**: `.claude-plugin/marketplace.json` defines the `agencycore-plugins` namespace and lists available plugins
-- **Plugin manifest**: `plugins/ac-cli/.claude-plugin/plugin.json` provides metadata for marketplace display
-- **Skill execution**: `SKILL.md` frontmatter defines trigger conditions and allowed tools (Bash only). The body is Claude's runtime guide for executing CRM, admin, sequences, platform, and workflow commands
-- **CLI dependency**: All operations delegate to the `agencycore-cli` Python package (installed from PyPI at runtime)
+All operations delegate to the `agencycore-cli` package, which the skill installs from PyPI at runtime.
 
 ## Versioning
 
-Patch version auto-bumps on every commit via the pre-commit hook (`scripts/bump-version.sh`). The hook updates both `plugin.json` and `marketplace.json` and stages the changes.
+The pre-commit hook (`scripts/bump-version.sh`, installed by the parent `install-submodule-hooks.sh`) bumps the patch version in both files and stages them. For a minor or major bump, set `X.Y.0` in both files first. The hook then lands `X.Y.1`.
 
-For minor/major bumps, set the same `X.Y.0` in both files before committing; the hook then bumps the patch, so the commit lands as `X.Y.1`.
-
-## Installation (for users)
+## Installation (users)
 
 ```bash
-# From marketplace
 /plugin marketplace add AlterityNetwork/ac-cli-plugin
 /plugin install ac-cli@agencycore-plugins
-
-# For local development
-claude --plugin-dir ./ac-cli-plugin
 ```
 
 ## Testing Changes
 
-### Local edits do NOT auto-reach Claude
+An installed plugin reads the cached copy in `~/.claude/plugins/cache/agencycore-plugins/ac-cli/<version>/`, not this working tree. An edit here has no effect on a marketplace install until you publish: `ALLOW_MAIN_PUSH=1 git push origin main`, then `/plugin update ac-cli@agencycore-plugins` in the session.
 
-When `ac-cli@agencycore-plugins` is installed via the marketplace (the normal path), Claude reads the skill from the cached copy at `~/.claude/plugins/cache/agencycore-plugins/ac-cli/<version>/`, NOT from this working tree. Editing `plugins/ac-cli/skills/ac-cli/SKILL.md` here has zero effect on triggering until you publish.
-
-The publish path:
+Test before you publish:
 
 ```bash
-# 1. Edit, commit, push (parent CLAUDE.md says ALLOW_MAIN_PUSH=1 since this repo lacks staging)
-ALLOW_MAIN_PUSH=1 git push origin main
-
-# 2. In any session that has the plugin installed, refresh the marketplace cache
-/plugin update ac-cli@agencycore-plugins
+python plugins/ac-cli/skills/ac-cli/evals/run.py --runs 2 --model haiku   # claude -p with --plugin-dir on this tree
+claude --plugin-dir ./                                                    # interactive
 ```
 
-`/plugin marketplace update agencycore-plugins` followed by `/plugin install ac-cli@agencycore-plugins` is the equivalent two-step.
+Trigger pitfalls:
 
-### Local-only test BEFORE publishing
+- With `ac-cli/` source in cwd or on `--add-dir`, Claude may grep the source instead of loading the skill. Test from a clean cwd.
+- `--plugin-dir` only makes the plugin discoverable. `enabledPlugins` in the parent `.claude/settings.json` enables it.
+- A generic phrase without "ac" or "AgencyCore" ("schedule a workflow", "upload a PDF") needs an explicit object-noun match in the skill description.
 
-Use the eval runner — it spawns `claude -p` with `--plugin-dir` pointing at the working tree, bypassing marketplace cache:
+## Rules
 
-```bash
-python plugins/ac-cli/skills/ac-cli/evals/run.py --runs 2 --model haiku
-```
-
-For interactive checks, drop into a session loading the local working tree:
-
-```bash
-claude --plugin-dir ./
-```
-
-Then ask "list my deals", "draft a cold email to Jane at Acme", "schedule workflow wf-99 every Monday at 9am ET", etc. and verify Claude triggers the skill rather than falling back to direct `Bash("ac --help")` exploration.
-
-### Trigger pitfalls observed in the field
-
-- If `ac-cli/` source code is on Claude's `--add-dir` path or in cwd, Claude may grep the source instead of loading the skill — keep tests in a clean cwd.
-- `--plugin-dir` alone does NOT enable a plugin; it only makes it discoverable. Activation still goes through `enabledPlugins` in `.claude/settings.json` (the agencycore parent repo's settings does this for us).
-- Description trigger keywords matter — generic verbs like "schedule a workflow" or "upload a PDF" without "ac"/"AgencyCore" need explicit object-noun matches in the skill description (e.g. "knowledge base PDF resources", "schedule workflow cron preset").
-
-## Detailed Rules
-
-See `.claude/rules/` for focused guides:
-- `01-plugin-structure` — Marketplace, manifests, and file layout
-- `02-skill-authoring` — Writing and updating SKILL.md and command references
+- `.claude/rules/01-plugin-structure.md`: manifests, marketplace, naming (loads on touch).
+- `.claude/rules/02-skill-authoring.md`: `SKILL.md`, references, evals (loads on touch).

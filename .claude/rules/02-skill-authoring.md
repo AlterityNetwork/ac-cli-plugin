@@ -1,3 +1,8 @@
+---
+paths:
+  - "plugins/**"
+---
+
 # Skill Authoring
 
 ## SKILL.md Structure
@@ -27,7 +32,7 @@ argument-hint: "[command or question]"
 
 - `description` drives auto-trigger matching — write in third person, include keywords users naturally say, keep under 1024 chars
 - `when_to_use` (optional) refines the trigger; treat it as an extension of the description
-- `allowed-tools` MUST be scoped to specific binaries with glob patterns. Open `Bash` is forbidden — it bypasses permission prompts for unrelated commands and grows the skill's effective surface area
+- `allowed-tools` lists specific binaries with glob patterns (`Bash(ac *)`, `Bash(pip *)`, `Bash(uv *)`, `Bash(pipx *)`, `Bash(jq *)`). Open `Bash` is forbidden: it bypasses permission prompts for unrelated commands
 - `argument-hint` shows in help text
 
 ### Body (Markdown)
@@ -48,9 +53,9 @@ The body is Claude's runtime guide. Target structure:
 
 ## Size Budget
 
-- **`SKILL.md` ≤ 500 lines.** Anthropic's guidance is to keep the always-loaded skill body small; per-domain detail belongs in `references/`. Current target: ~350 lines.
+- **`SKILL.md` ≤ 500 lines.** Per-domain detail belongs in `references/`.
 - **References ≤ 1 level deep from `SKILL.md`.** Do NOT chain references (SKILL → A → B). Reference files may link to each other for cross-reference, but the skill must not require multi-hop traversal.
-- One reference file per domain (`crm.md`, `sequences.md`, `workflows.md`, `admin.md`, `platform.md`, `auth-env.md`). The exhaustive flag table stays in `references/commands.md`.
+- One reference file per domain. The exhaustive flag table stays in `references/commands.md`.
 
 ## Rules for Editing SKILL.md
 
@@ -62,22 +67,7 @@ The body is Claude's runtime guide. Target structure:
 
 ## references/
 
-Layout and roles:
-
-| File | Role | Update trigger |
-|------|------|---------------|
-| `commands.md` | Exhaustive flag tables for every command | CLI adds/removes/renames a flag |
-| `crm.md` | Quick reference for CRM commands (companies, people, deals, activities, comms, lists, import, search, dashboards) | CRM CLI surface changes |
-| `sequences.md` | Quick reference for Sequences commands | Sequences CLI surface changes |
-| `workflows.md` | Quick reference for workflow commands | Workflows CLI surface changes |
-| `admin.md` | Quick reference for admin commands (requires `superadmin`) | Admin CLI surface changes |
-| `platform.md` | Quick reference for files, apps, styles, Nylas, hooks, messaging, chat, resources, profiles | Platform CLI surface changes |
-| `auth-env.md` | Auth + environment commands and recovery patterns | Auth/env behavior changes |
-| `agentic-runs.md` | Quick reference for agentic runs | Agentic runs CLI surface changes |
-| `inbox.md` | Quick reference for the unified inbox (`ac inbox`) | Inbox CLI surface changes |
-| `workflows-recipes.md` | Multi-step recipes that don't make the SKILL.md core 6 | New common multi-step pattern emerges |
-
-The source of truth for flags is `ac-cli`'s Typer command definitions in `ac-cli/src/ac_cli/commands/`.
+`ls references/` lists the files. `commands.md` holds the exhaustive flag tables, so update it when the CLI adds, removes or renames a flag. Each other file is the quick reference for one domain (crm, sequences, workflows, admin, platform, inbox, agentic-runs, auth-env); update it when that domain's CLI surface changes. `workflows-recipes.md` holds the multi-step recipes outside the core 6 in `SKILL.md`. The source of truth for flags is the Typer definitions in `ac-cli/src/ac_cli/commands/`.
 
 ## Evals
 
@@ -89,10 +79,6 @@ python evals/run.py --runs 2 --workers 8 --model haiku
 
 Prefer behavior assertions (commands actually executed, files actually read) over chat-text matching.
 
-## Testing Changes
+## Checks
 
-1. `claude --plugin-dir ./ac-cli-plugin` — load locally
-2. Trigger prompts that should auto-discover the skill (e.g. "list my deals", "draft an email to Jane", "switch to staging")
-3. Verify the skill installs the CLI, authenticates, reads the right `references/<domain>.md`, and runs the documented commands
-4. Run `wc -l plugins/ac-cli/skills/ac-cli/SKILL.md` — must be ≤ 500
-5. Run the eval suite
+Load and trigger tests: `CLAUDE.md` (Testing Changes). After an edit, run `wc -l plugins/ac-cli/skills/ac-cli/SKILL.md` (at most 500) and the eval suite.
