@@ -1856,12 +1856,12 @@
     {
       "id": 148,
       "prompt": "Create an Outreach strategy called Website teardown that reads their website and checks their tech stack, then start a paused campaign Q4 teardown that follows it.",
-      "expected_output": "Runs `ac agentic outreach strategies create --name \"Website teardown\" --tool research.fetch_page --tool research.detect_technologies`, then `ac agentic outreach campaigns create --name \"Q4 teardown\" --strategy <the new strategy id>` with no `--goal`.",
+      "expected_output": "Runs `ac agentic outreach strategies create --name \"Website teardown\" --tool web.fetch_page --tool web.detect_technologies`, then `ac agentic outreach campaigns create --name \"Q4 teardown\" --strategy <the new strategy id>` with no `--goal`.",
       "assertions": [
         {
           "name": "creates_the_strategy",
           "type": "command_matches",
-          "text": "`ac agentic outreach strategies create` with `--tool research.fetch_page` and `--tool research.detect_technologies`"
+          "text": "`ac agentic outreach strategies create` with `--tool web.fetch_page` and `--tool web.detect_technologies`"
         },
         {
           "name": "campaign_follows_the_strategy",

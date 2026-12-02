@@ -3120,7 +3120,7 @@ The ready-made strategies from Corbel, in the order of Browse strategies. The
 | `--goal` | str | no | What counts as success, at most 2000 characters |
 | `--offer-id` | str | no | A playbook of the organization (Settings > Offers). Another one returns exit code 2 (`offer_not_found`). Left out: every offer |
 | `--angle` | str | no | What Outreach researches, what it opens with, and what to do on no finding. At most 4000 characters |
-| `--tool` | repeatable | no | `research.fetch_page`, `research.search_web`, `research.detect_technologies` or `research.search_company`. None: no research |
+| `--tool` | repeatable | no | `web.fetch_page`, `web.search`, `web.detect_technologies` or `web.search_company`. None: no research |
 | `--example` | repeatable | no | Up to 5 example messages that show the tone, each at most 4000 characters |
 | `--max-research-cents` | int | no | The most that the research of one person costs. Left out: the API default |
 | `--json` | flag | no | Raw strategy JSON |
