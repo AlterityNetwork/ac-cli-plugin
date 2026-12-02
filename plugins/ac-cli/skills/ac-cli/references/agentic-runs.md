@@ -98,8 +98,9 @@ The Run finds signals only. Two handoffs are separate Runs that you start:
 
 - Find people at the companies: `people.search` with `query` naming the persona and
   the companies (up to 20), or `ac agentic prospects find-people <prospect-id>`.
-- Enrich the companies: `company.enrich` with `{"kind":"search_result","run_id":"<signals run>","result_id":"<result_id>"}`
-  or a `domain` reference.
+- Enrich the companies: `company.enrich` with
+  `{"subjects":[{"kind":"domain","value":"acme.com"}]}`, one `domain` reference for each
+  company the Signals run found, as the Signals screen does.
 
 To search for people, start `people.search` with free text. `query` is required and
 may name companies. Optional `filters`: `titles`, `seniority`, `locations`,
