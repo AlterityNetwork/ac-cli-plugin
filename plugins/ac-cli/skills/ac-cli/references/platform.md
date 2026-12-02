@@ -189,7 +189,7 @@ ac agentic outreach campaigns create --name "Q4 intro" [--strategy <strategy-id>
 ac agentic outreach campaigns update <campaign-id> [--name "..."] [--strategy <strategy-id> | --goal "..."] [--description "..."] [--channel email|linkedin]... [--max-touches N] [--min-days N] [--max-days N]
 ac agentic outreach strategies list [--include-archived] [--limit 50] [--offset 0]
 ac agentic outreach strategies get <strategy-id>
-ac agentic outreach strategies create --name "Website teardown" [--goal "..."] [--offer-id <playbook-id>] [--angle "..."] [--tool research.fetch_page]... [--example "..."]... [--max-research-cents 40]
+ac agentic outreach strategies create --name "Website teardown" [--goal "..."] [--offer-id <playbook-id>] [--angle "..."] [--tool web.fetch_page]... [--example "..."]... [--max-research-cents 40]
 ac agentic outreach strategies templates
 ac agentic outreach strategies create --from-template new-funding [--name "..."] [--offer-id <playbook-id>]
 ac agentic outreach strategies write "Book intro calls with Shopify founders. Offer a free checkout audit." [--wait] [--regenerate]
@@ -232,8 +232,8 @@ takes only `--name` and `--offer-id`. With no `--name`, a taken template name
 gets `(2)` to `(9)`. `strategies write "<description>"` asks Outreach to write
 a strategy from one or two sentences and saves nothing; `--wait` prints the
 strategy, and you save it with `strategies create`.
-The tools are `research.fetch_page`, `research.search_web`,
-`research.detect_technologies` and `research.search_company`; no tool means
+The tools are `web.fetch_page`, `web.search`,
+`web.detect_technologies` and `web.search_company`; no tool means
 no research. An offer of another organization returns exit code 2
 (`offer_not_found`), and a taken live name exit code 5 (`strategy_name_taken`).
 
