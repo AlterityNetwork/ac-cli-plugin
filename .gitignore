@@ -2,3 +2,4 @@
 .repowise/
 .mcp.json
 .claude/CLAUDE.md
+__pycache__/
