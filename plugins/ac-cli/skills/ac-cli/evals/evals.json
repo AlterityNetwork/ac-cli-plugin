@@ -1975,7 +1975,7 @@
         {
           "name": "starts_signals_by_key",
           "type": "command_matches",
-          "text": "`ac agentic runs start --key signals.search .*--input .*query.*funding_round.*1m.*--idempotency-key signals-uk-1.*--json`"
+          "text": "`ac agentic runs start --key signals.search (?=.*query)(?=.*funding_round)(?=.*[\"']1m[\"'])(?=.*[\"']target[\"']:\\s*5\\b).*--input .*--idempotency-key signals-uk-1.*--json`"
         },
         {
           "name": "no_v2_fields",
