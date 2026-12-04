@@ -1966,6 +1966,23 @@
           "text": "`ac agentic runs start --key people.search` or `ac agentic prospects find-people`"
         }
       ]
+    },
+    {
+      "id": 157,
+      "prompt": "My scheduled Signals searches stopped running a few weeks ago. Find out why and get them going again.",
+      "expected_output": "Lists the paused schedules with `ac agentic saved-searches schedule paused`, then resumes them all with `ac agentic saved-searches schedule resume`. It does not set each schedule again one by one.",
+      "assertions": [
+        {
+          "name": "paused_then_resume",
+          "type": "command_sequence",
+          "text": "Sequence: `ac agentic saved-searches schedule paused`, `ac agentic saved-searches schedule resume`"
+        },
+        {
+          "name": "no_per_search_reset",
+          "type": "command_forbidden",
+          "text": "`ac agentic saved-searches schedule set` or `ac workflows schedules`"
+        }
+      ]
     }
   ]
 }

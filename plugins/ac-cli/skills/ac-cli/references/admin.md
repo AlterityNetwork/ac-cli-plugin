@@ -35,7 +35,7 @@ ac admin crm hard-delete-person  <person-id>  [--yes]
 
 ```bash
 ac admin orgs list [--query "acme"] [--sort created_at] [--order desc] [--limit 50] [--offset 0]
-ac admin orgs get <org-id>
+ac admin orgs get <org-id>                                                                  # "Searches paused since" when scheduled searches paused for inactivity
 ac admin orgs create --name "Acme Corp" [--icps-file icps.json]
 ac admin orgs update <org-id> [--name "New Name"] [--logo-url "https://..."] [--target-locations GB,IE] [--icps-file icps.json] [--comped/--no-comped] [--prospect-emails-per-day N | --clear-prospect-emails-per-day]
 ac admin orgs delete <org-id> [--yes]
