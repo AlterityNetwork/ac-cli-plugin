@@ -103,12 +103,12 @@ The Run finds signals only. Two handoffs are separate Runs that you start:
   company the Signals run found, as the Signals screen does.
 
 To search for people, start `people.search` with free text. `query` is required and
-may name companies. Optional `filters`: `titles`, `seniority`, `locations`,
+may name companies. Optional `filters`: `titles`, `locations`,
 `strict_location` (default false) and `target` (1–100, default 10).
 
 ```bash
 ac agentic runs start --key people.search \
-  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"seniority":["head"],"locations":["London"],"target":10}}' \
+  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"titles":["Head of Marketing"],"locations":["London"],"target":10}}' \
   --idempotency-key people-search-42 --json
 ```
 
