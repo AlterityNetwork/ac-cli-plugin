@@ -29,7 +29,6 @@ For domain-scoped quick references (just the common commands per domain), see:
    - [Dashboard, Signals & Inbox Count](#dashboard-signals--inbox-count)
 3. [Workflows](#workflows)
    - [Runs](#runs)
-   - [Schedules](#schedules)
    - [Presets](#presets)
    - [CSV Parse](#csv-parse)
    - [Run Companies](#run-companies)
@@ -1307,64 +1306,6 @@ Returns run details including status, input, output, and timing.
 | `--limit` | int | 50 | Max log entries |
 | `--offset` | int | 0 | Skip entries |
 | `--json` | flag | off | Raw JSON output |
-
----
-
-### Schedules
-
-#### `ac workflows schedules list <workflow-id>`
-| Flag | Type | Description |
-|------|------|-------------|
-| `--json` | flag | Raw JSON output |
-
-Lists all schedules for the workflow.
-
-#### `ac workflows schedules get <workflow-id>`
-| Flag | Type | Description |
-|------|------|-------------|
-| `--json` | flag | Raw JSON output |
-
-Gets the schedule details for the workflow.
-
-#### `ac workflows schedules create <workflow-id>`
-| Flag | Type | Required | Description |
-|------|------|----------|-------------|
-| `--cron` | str | yes | Cron expression (5-field: minute hour dom month dow) |
-| `--timezone` | str | no | Timezone (default: UTC) |
-| `--input` | str | no | JSON string of input parameters for each run |
-| `--preset-id` | str | no | Preset this schedule runs, stamped onto every run it fires |
-| `--json` | flag | no | Raw JSON output |
-
-#### `ac workflows schedules update <workflow-id> <schedule-id>`
-| Flag | Type | Description |
-|------|------|-------------|
-| `--cron` | str | Updated cron expression |
-| `--timezone` | str | Updated timezone |
-| `--input` | str | Updated JSON input parameters |
-| `--preset-id` | str | Preset this schedule runs |
-| `--json` | flag | Raw JSON output |
-
-#### `ac workflows schedules delete <workflow-id> <schedule-id>`
-| Flag | Type | Description |
-|------|------|-------------|
-| `--yes` | flag | Skip confirmation prompt |
-| `--json` | flag | Raw JSON output |
-
-#### `ac workflows schedules preview <workflow-id>`
-| Flag | Type | Required | Description |
-|------|------|----------|-------------|
-| `--cron` | str | yes | Cron expression to preview |
-| `--timezone` | str | no | Timezone (default: UTC) |
-| `--count` | int | no | Number of upcoming times to show (default: 5). The API returns at most 5, so a higher value shows 5 |
-| `--json` | flag | no | Raw JSON output |
-
-Shows the next N upcoming run times for a cron expression without creating a schedule. The CLI cuts the API list to `--count`, also in `--json`.
-
-#### `ac workflows schedules toggle <workflow-id> <schedule-id>`
-| Flag | Type | Required | Description |
-|------|------|----------|-------------|
-| `--enabled/--disabled` | flag | yes | Enable or disable the schedule |
-| `--json` | flag | no | Raw JSON output |
 
 ---
 
