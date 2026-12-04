@@ -25,7 +25,7 @@ ac agentic saved-searches schedule resume [--yes]
 
 The brief must be a JSON object in the selected definition key's input shape.
 For `people.search`, the brief is `{"query":"<free text, may name companies>","filters":{...}}`.
-`query` is required. Optional `filters`: `titles`, `seniority`, `locations`,
+`query` is required. Optional `filters`: `titles`, `locations`,
 `strict_location` (default false) and `target` (1–100, default 10).
 There is no `company_scope`, `sources`, `persona` or `persona_description`.
 For `people.signals`, save the complete input with a nested `brief.icp` and
