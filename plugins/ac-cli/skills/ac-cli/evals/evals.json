@@ -294,23 +294,6 @@
       ]
     },
     {
-      "id": 18,
-      "prompt": "Schedule workflow wf-daily to run every weekday at 9 AM Eastern time. Then preview the next 5 run times to make sure it looks right.",
-      "expected_output": "schedules create with weekday cron + ET tz, then preview --count 5.",
-      "assertions": [
-        {
-          "name": "schedule_create_weekday_et",
-          "type": "command_matches",
-          "text": "`ac workflows schedules create wf-daily` with `--cron .[\"']?0 9 \\* \\* 1-5` and `--timezone .?America/New_York`"
-        },
-        {
-          "name": "preview_count_5",
-          "type": "command_matches",
-          "text": "`ac workflows schedules preview wf-daily` with `--count 5`"
-        }
-      ]
-    },
-    {
       "id": 75,
       "prompt": "Archive old workflow runs run-a and run-b for workflow wf-daily, then restore run-a.",
       "expected_output": "Archives both run IDs with confirmation skipped, then restores run-a with confirmation skipped.",
@@ -418,18 +401,6 @@
           "name": "env_switch_requires_relogin",
           "type": "command_sequence",
           "text": "Sequence: `ac env use local`, `ac login`, `ac whoami`"
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "prompt": "Add a Monday-9am cron schedule to workflow wf-77, but be careful -- I want to confirm the next run times before I save the schedule.",
-      "expected_output": "preview MUST come before create (dry-run pattern).",
-      "assertions": [
-        {
-          "name": "preview_then_create",
-          "type": "command_sequence",
-          "text": "Sequence: `ac workflows schedules preview wf-77`, `ac workflows schedules create wf-77`"
         }
       ]
     },

@@ -5,14 +5,14 @@ description: >
   activities, follow-ups, communications, lists, imports, engagement); sequence
   automation (Sequences app sequences, recipients, outbox drafts, inbox
   replies, signals, battlecards, playbooks, cold emails); workflows (runs,
-  schedules, cron, presets, CSV, discovered companies/people); admin (users,
+  presets, CSV, discovered companies/people); admin (users,
   organizations, queues, failed jobs, customer onboarding, AI/app/platform
   usage, cross-org Sonar (legacy)/Headhunter (legacy) searches, legal docs, subscriptions);
   platform (file/image upload, knowledge base PDF resources, apps,
   agentic saved searches, prospect review, Outreach agent campaigns, web chat conversations, writing styles, Nylas email, profiles,
   environment switching). Use when user mentions "ac"/"AgencyCore", any record
   (deal, contact, sequence, draft, queue), wants to draft a cold email, schedule
-  a workflow, upload a PDF to the knowledge base, install an app, switch envs,
+  a saved search, upload a PDF to the knowledge base, install an app, switch envs,
   check queue health, onboard a customer, or script AgencyCore with JSON+jq.
 when_to_use: >
   Fires on: "ac"/"AgencyCore"; CRM verbs on companies/contacts/deals/activities;
@@ -20,7 +20,7 @@ when_to_use: >
   "battlecard", "signal"; "inbox", "needs a reply", "waiting for a reply",
   "reply on LinkedIn", "reply by email", "AI draft a reply", "mark done";
   "Outreach", "Outreach campaign", "Envoy" (the old name of Outreach), "enrollment", "Review queue";
-  "schedule workflow", "cron", "preset", "discovered",
+  "schedule a saved search", "cron", "preset", "discovered",
   "csv parse"; admin ops on users/orgs/queues/onboarding/usage/searches/legal/
   subscriptions; "saved search", "prospect review", "watch prospect", "dismiss prospect",
   "knowledge base", "upload PDF", "writing style",
@@ -123,7 +123,7 @@ For the command list of a domain, **read the matching reference file** before co
 | CRM | companies, people, deals, activities, communications, lists, import, search, dashboards, signals (buying signals) | [`references/crm.md`](references/crm.md) |
 | Inbox (`ac inbox`) | one row per person for email and LinkedIn, timeline, done, read state, intent, reply, new message, AI draft, Sent/Drafts/Scheduled, badge counts | [`references/inbox.md`](references/inbox.md) |
 | Sequences (`ac sequences`; it is not the Outreach agent app) | sequences, steps, recipients, outbox (drafts), inbox (replies), battlecards, playbooks, recipient sales signals | [`references/sequences.md`](references/sequences.md) |
-| Workflows | runs, schedules, presets, CSV, discovered companies/people | [`references/workflows.md`](references/workflows.md) |
+| Workflows | runs, presets, CSV, discovered companies/people | [`references/workflows.md`](references/workflows.md) |
 | Admin | users, orgs, copilots, queues, onboarding, app/AI/platform usage, cross-org searches, legal docs, subscriptions, plans, entitlement grants, credit prices, intelligence (global intel_companies/intel_people viewer + CRUD), CRM hard-delete, impersonation sessions (requires `superadmin`) | [`references/admin.md`](references/admin.md) |
 | Platform | agentic saved searches, prospect review, Outreach agent app strategies, campaigns, enrollments and their research, the organization stop, email drafts and the replies to Outreach messages (`ac agentic outreach strategies|campaigns|enrollments|organization|drafts|replies`), web chat conversations, organization analytics, Launchpad preferences, files/images, apps, writing styles, Nylas email, resources, profiles, notifications | [`references/platform.md`](references/platform.md) |
 | Agentic Definitions and Runs | Start a startable definition by key (`ac agentic definitions startable`); start one definition; read Run identity, detail and children on agentic-platform; read one person's cached work history and affiliations (`ac agentic people profile`) | [`references/agentic-runs.md`](references/agentic-runs.md) |
@@ -152,7 +152,7 @@ These misroutes happen often. **Read this table FIRST** before composing any `ac
 | User says | Correct command | Wrong guesses to avoid |
 |-----------|----------------|------------------------|
 | "start a run of an agentic definition (agent or workflow definition ID)" | `ac agentic runs start --definition <definition-id>` | `ac workflows runs create <workflow-id>` — a different runtime that takes a workflow ID, not an agentic definition ID |
-| "saved search" / "repeat this search" | `ac agentic saved-searches …` (name the product with `--key`) | `ac platform agentic-saved-searches` · workflow schedules (schedule a Signals saved search with `ac agentic saved-searches schedule set`, not a workflow schedule) |
+| "saved search" / "repeat this search" | `ac agentic saved-searches …` (name the product with `--key`) | `ac platform agentic-saved-searches` · `ac workflows schedules` (does not exist; schedule a Signals saved search with `ac agentic saved-searches schedule set`) |
 | "my scheduled searches stopped running" / "Signals schedules paused" | `ac agentic saved-searches schedule paused`, then `ac agentic saved-searches schedule resume` (a schedule pauses after a period with no activity in the organization, 30 days by default) | `schedule set` on each search one by one · `ac workflows schedules …` |
 | "switch / change active organization to X" | `ac profiles set-organization X` | `ac env use` (envs are local/staging/production) · `ac admin orgs` (manages records) · `ac apps … --org-id` (per-app) |
 | "delete the 3 people IDs p-100, p-101, p-102" / any list of 2+ ids | `ac crm people bulk-delete --ids p-100,p-101,p-102` (single call, comma-separated) | NEVER loop `ac crm people delete <id>` per-id — even with `AC_YES=1`, this is wrong because (a) bulk-delete exists, (b) the loop is non-atomic |
@@ -192,8 +192,6 @@ Some commands are validated server-side and reject the request if a paired flag 
 
 | Command | Required-together flags |
 |---------|-------------------------|
-| `ac workflows schedules create` | `--cron` AND `--timezone` (omitting timezone makes the schedule fire in server-default tz, which is rarely what the user wants) |
-| `ac workflows schedules preview` | `--cron` AND `--timezone` AND `--count` (count drives example output; the API returns at most 5 times) |
 | `ac admin subscriptions create` | `--org-id` AND `--plan-id` AND `--billing-period` AND `--started-at` |
 | `ac admin subscription-plans create` | `--slug` AND `--name` AND `--monthly-price-cents` AND `--annual-price-cents` (dollars × 100; "$9/mo" → 900) |
 | `ac admin billing top-up` | `--org-id` AND `--credits` (100 to 1,000,000) |
@@ -245,10 +243,10 @@ Standard 5-field (`minute hour dom month dow`):
 - `0 */6 * * *` — every 6 hours
 - `30 8 1 * *` — 1st of each month 8:30 AM
 
-**Always pass `--timezone`** (e.g. `America/New_York`, `Europe/London`, `UTC`) when creating or previewing schedules — without it the server defaults may surprise you. Mention timezone explicitly even when the user says "ET" / "Eastern" / "PT".
+**Always pass `--timezone`** (e.g. `America/New_York`, `Europe/London`, `UTC`) when you set a saved search schedule. Without it the schedule runs in `UTC`. Mention timezone explicitly even when the user says "ET" / "Eastern" / "PT".
 
 ```bash
-ac workflows schedules create wf-77 --cron "0 9 * * 1-5" --timezone America/New_York
+ac agentic saved-searches schedule set <saved-search-id> --cron "0 9 * * 1-5" --timezone America/New_York
 ```
 
 ### JSON input for workflows
@@ -276,7 +274,6 @@ Before any irreversible mutation, prefer the preview/list command first.
 | Mutation | Preview first |
 |----------|---------------|
 | `ac crm import commit --preview-file <preview.json>` | `ac crm import preview --file <path> --json > preview.json` |
-| `ac workflows schedules create ... --cron "..."` | `ac workflows schedules preview ... --cron "..." --count 5` |
 | `ac sequences sequences launch <id>` | `ac sequences sequences impact-preview <id> --step-id <id>` |
 | `ac workflows run-people add-to-crm` | `ac workflows run-people company-match-preview` |
 | Any `delete` | `get` / `list` to confirm target id |
@@ -400,17 +397,13 @@ ac sequences outbox reject <draft-id> --action regenerate --reason "Too formal"
 ac sequences outbox sent --json
 ```
 
-### Workflows: Schedule a recurring run
+### Signals: Schedule a saved search
 
 ```bash
-# Always preview the cron interpretation first
-ac workflows schedules preview <workflow-id> \
-  --cron "0 9 * * 1" --timezone "America/New_York" --count 5
+ac agentic saved-searches schedule set <saved-search-id> \
+  --cron "0 9 * * 1" --timezone "America/New_York"
 
-ac workflows schedules create <workflow-id> \
-  --cron "0 9 * * 1" --timezone "America/New_York" --json
-
-ac workflows schedules list <workflow-id> --json
+ac agentic saved-searches schedule get <saved-search-id> --json
 ```
 
 ### Platform: Switch environments
@@ -455,6 +448,6 @@ ac login --email "..." --password "..."   # Re-auth on the new env
 | Queue commands return empty | Queues may not be running — start with `ac admin queues health` |
 | AI usage shows no data | Date range covers no AI activity — widen `--start-date` |
 | Run stuck in pending | Check workflow service health and queue status |
-| Schedule not triggering | Verify timezone + cron with `ac workflows schedules preview` |
+| Saved search schedule not running | Check the cron, timezone and last scheduled run with `ac agentic saved-searches schedule get <saved-search-id>` |
 | Invalid cron expression | Use 5-field format (`minute hour dom month dow`) |
 | Wrong env results | `ac env show` to confirm; `ac env use <env>` then re-login |
