@@ -104,7 +104,9 @@ The Run finds signals only. Two handoffs are separate Runs that you start:
 
 To search for people, start `people.search` with free text. `query` is required and
 may name companies. Optional `filters`: `titles`, `locations`,
-`strict_location` (default false) and `target` (1–100, default 10).
+`companies` and `exclude_companies` (up to 20 names each), `strict_location` (default false)
+and `target` (1–100, default 10). `companies` searches each named company and keeps its
+current employees; `exclude_companies` drops people who work there now.
 
 ```bash
 ac agentic runs start --key people.search \
