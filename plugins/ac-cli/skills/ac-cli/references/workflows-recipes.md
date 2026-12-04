@@ -61,7 +61,7 @@ ac agentic runs get <run-id> --json | jq '.result.signals_search | {status, item
 
 # 3. Hand off: find people at the companies, or enrich them, as separate runs
 ac agentic runs start --key people.search \
-  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"target":10}}' --json
+  --input '{"query":"Heads of marketing","filters":{"companies":["Acme","Globex"],"target":10}}' --json
 ac agentic runs start --key company.enrich \
   --input '{"subjects":[{"kind":"domain","value":"acme.com"}]}' --json
 ```

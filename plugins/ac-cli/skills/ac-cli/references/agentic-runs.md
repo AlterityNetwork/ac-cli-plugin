@@ -97,7 +97,8 @@ watch list, `last_checks`. Each item is one signal of one company: `company`,
 The Run finds signals only. Two handoffs are separate Runs that you start:
 
 - Find people at the companies: `people.search` with `query` naming the persona and
-  the companies (up to 20), or `ac agentic prospects find-people <prospect-id>`.
+  `filters.companies` naming the companies (up to 20), or
+  `ac agentic prospects find-people <prospect-id>`.
 - Enrich the companies: `company.enrich` with
   `{"subjects":[{"kind":"domain","value":"acme.com"}]}`, one `domain` reference for each
   company the Signals run found, as the Signals screen does.
