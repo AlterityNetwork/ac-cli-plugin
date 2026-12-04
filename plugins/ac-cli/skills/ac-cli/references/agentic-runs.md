@@ -102,15 +102,15 @@ The Run finds signals only. Two handoffs are separate Runs that you start:
   `{"subjects":[{"kind":"domain","value":"acme.com"}]}`, one `domain` reference for each
   company the Signals run found, as the Signals screen does.
 
-To search for people, start `people.search` with free text. `query` is required and
-may name companies. Optional `filters`: `titles`, `locations`,
+To search for people, start `people.search` with free text. `query` is required.
+Optional `filters`: `titles`, `locations`,
 `companies` and `exclude_companies` (up to 20 names each), `strict_location` (default false)
 and `target` (1–100, default 10). `companies` searches each named company and keeps its
 current employees; `exclude_companies` drops people who work there now.
 
 ```bash
 ac agentic runs start --key people.search \
-  --input '{"query":"Heads of marketing at Acme and Globex","filters":{"titles":["Head of Marketing"],"locations":["London"],"target":10}}' \
+  --input '{"query":"Heads of marketing","filters":{"companies":["Acme","Globex"],"titles":["Head of Marketing"],"locations":["London"],"target":10}}' \
   --idempotency-key people-search-42 --json
 ```
 
