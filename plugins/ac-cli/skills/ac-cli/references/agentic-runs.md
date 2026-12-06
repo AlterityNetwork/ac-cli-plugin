@@ -302,6 +302,19 @@ Zero is a search that found nothing, so do not read null as zero. Run detail
 always carries null. `prospect_count` is always null and will go away.
 
 
+### Enrich a CSV upload
+
+Parse the file with `ac workflows csv-parse` (companies) or `csv-parse-people`, optionally adjust and check the mapping with `ac workflows csv-check`, then start the run with the upload id and the same mapping. An upload run holds up to 1000 rows, run in batches of 100. `--upload-id` replaces `subjects`; a start takes exactly one of them.
+
+```bash
+ac agentic runs start --key company.enrich --upload-id <id> \
+  --map "Company=name" --map "Site=website" --skip "Notes" --json
+ac agentic runs progress <run-id> --json
+ac agentic runs export <run-id> -o enriched.csv
+```
+
+Progress shows one step per batch (`Batch k of n`, `N rows`). Export writes your columns, the added columns and a `Status` column.
+
 ### Product progress
 
 `ac agentic runs progress <run-id> --json` reads a bounded summary of observed
