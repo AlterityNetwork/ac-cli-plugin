@@ -30,7 +30,7 @@ For domain-scoped quick references (just the common commands per domain), see:
 3. [Workflows](#workflows)
    - [Runs](#runs)
    - [Presets](#presets)
-   - [CSV Parse](#csv-parse)
+   - [CSV Parse and Check](#csv-parse)
    - [Run Companies](#run-companies)
    - [Run People](#run-people)
 4. [Admin](#admin)
@@ -1359,7 +1359,7 @@ Returns an `items` page with `total`, `limit` and `offset`. Each item carries a
 | `<file>` | str | yes | Path to CSV file (positional argument) |
 | `--json` | flag | no | Raw JSON output |
 
-Parses a CSV file into structured company data via multipart upload. File must have .csv extension. A file that lists people (a first and last name, a full name, or an email beside a job title) is refused with a 400; use `csv-parse-people` for it.
+Parses a CSV file into structured company data via multipart upload. The answer carries `upload_id`, `columns` (each with `header`, `samples` and `use_as`), `counts` (`ready`, `repeats`, `skipped`) and `skipped_rows`; there is no exact name-header rule. File must have .csv extension. A file that lists people (a first and last name, a full name, or an email beside a job title) is refused with a 400; use `csv-parse-people` for it.
 
 #### `ac workflows csv-parse-people <file>`
 | Flag | Type | Required | Description |
@@ -1367,7 +1367,18 @@ Parses a CSV file into structured company data via multipart upload. File must h
 | `<file>` | str | yes | Path to a contacts CSV file (positional argument) |
 | `--json` | flag | no | Raw JSON output |
 
-Parses a contacts CSV into people rows via multipart upload. Every row comes back with its 1-based `row`, the `full_name` (joined from a first and last name when the file splits it), `email`, `linkedin_url`, `title`, `company_name` and `domain` (the domain column, else the website, else the work email host; a free-mail host is never a company). A file that lists companies is refused with a 400.
+Parses a contacts CSV into people rows via multipart upload. Every row comes back with its 1-based `row`, the `full_name` (joined from a first and last name when the file splits it), `email`, `linkedin_url`, `title`, `company_name` and `domain` (the domain column, else the website, else the work email host; a free-mail host is never a company). A file that lists companies is refused with a 400. The answer carries the same `upload_id`, `columns`, `counts` and `skipped_rows` as `csv-parse`.
+
+#### `ac workflows csv-check`
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--upload-id` | str | yes | Upload id from `csv-parse` or `csv-parse-people` |
+| `--kind` | str | yes | `companies` or `people` |
+| `--map` | str, repeatable | no | Column to target, as `Header=target` (split at the last `=`) |
+| `--skip` | str, repeatable | no | Header to leave unused. Naming a header in `--map` and `--skip` exits 2 |
+| `--json` | flag | no | Raw JSON output |
+
+Counts the ready, repeated and skipped rows a mapping gives, with no model call. Another organization's upload returns 404; an unknown header or target returns 400.
 
 ---
 
@@ -4158,6 +4169,9 @@ Requires the `agentic-platform` API and CLI until cutover.
 | `--input` | JSON object | No | Supply the run input, at most 32 KiB. An absent or empty flag sends an empty object. The command refuses a value that is not a JSON object, and sends no request. |
 | `--idempotency-key` | String | No | Delivery identity. Use 1–255 header-safe ASCII characters. The CLI creates one when the flag is absent, and refuses an empty flag. |
 | `--title` | String | No | Name of the Run, up to 200 characters. |
+| `--upload-id` | String | No | With `--key company.enrich` or `people.enrich`: enrich the rows of a CSV upload. Joins the input as `upload`. |
+| `--map` | String, repeatable | No | With `--upload-id`: column target as `Header=target`. |
+| `--skip` | String, repeatable | No | With `--upload-id`: header to leave unused. |
 | `--json` | Boolean | No | Print the raw Run detail or structured error. |
 
 The command posts to `/api/v1/agentic/runs`, with `definition_id` or `key`. Read the definition IDs with
@@ -4192,6 +4206,16 @@ Reads product milestones across a root run and its children.
 | `--json` | Boolean | No | Print the progress summary or structured error. |
 
 The command reads `/api/v1/agentic/runs/{run_id}/progress`. Child run IDs return 422.
+An enrich run of an uploaded CSV shows one step per batch of 100 rows ("Batch k of n") and the per-row status counts.
+
+
+#### `ac agentic runs export <run-id>`
+
+| Flag | Type | Required | Purpose |
+|---|---|---|---|
+| `--output`, `-o` | String | No | File to write. Default `<run_id>.csv`; `-` prints to stdout. |
+
+Downloads the enriched CSV of an upload run from `/api/v1/agentic/runs/{run_id}/export.csv`: every file row in order, your columns, the added columns, then `Status` (Enriched, Needs review, Not found, Skipped, Pending). A run with no upload returns 404; a child run returns 422.
 
 
 #### `ac agentic runs spans <run-id>`
