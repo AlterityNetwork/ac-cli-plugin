@@ -1359,7 +1359,7 @@ Returns an `items` page with `total`, `limit` and `offset`. Each item carries a
 | `<file>` | str | yes | Path to CSV file (positional argument) |
 | `--json` | flag | no | Raw JSON output |
 
-Parses a CSV file into structured company data via multipart upload. The answer carries `upload_id`, `columns` (each with `header`, `samples` and `use_as`), `counts` (`ready`, `repeats`, `skipped`) and `skipped_rows`; there is no exact name-header rule. File must have .csv extension. A file that lists people (a first and last name, a full name, or an email beside a job title) is refused with a 400; use `csv-parse-people` for it.
+Parses a CSV file into structured company data via multipart upload. The answer carries `upload_id` (null when the file was not stored, so it cannot start a run), `columns` (each with `header`, `samples` and `use_as`), `counts` (`ready`, `repeats`, `skipped`) and `skipped_rows`; there is no exact name-header rule. File must have .csv extension. A file that lists people (a first and last name, a full name, or an email beside a job title) is refused with a 400; use `csv-parse-people` for it.
 
 #### `ac workflows csv-parse-people <file>`
 | Flag | Type | Required | Description |
@@ -4215,7 +4215,7 @@ An enrich run of an uploaded CSV shows one step per batch of 100 rows ("Batch k 
 |---|---|---|---|
 | `--output`, `-o` | String | No | File to write. Default `<run_id>.csv`; `-` prints to stdout. |
 
-Downloads the enriched CSV of an upload run from `/api/v1/agentic/runs/{run_id}/export.csv`: every file row in order, your columns, the added columns, then `Status` (Enriched, Needs review, Not found, Skipped, Pending). A run with no upload returns 404; a child run returns 422.
+Downloads the enriched CSV of an upload run from `/api/v1/agentic/runs/{run_id}/export.csv`: every file row in order, your columns, the added columns, then `Status` (Enriched, Needs review, Not found, Failed, Skipped, Pending). A run with no upload returns 404; a child run returns 422.
 
 
 #### `ac agentic runs spans <run-id>`
