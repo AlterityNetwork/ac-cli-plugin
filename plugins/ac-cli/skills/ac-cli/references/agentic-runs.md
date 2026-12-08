@@ -382,7 +382,9 @@ deep dive cannot run, for example because the Run knows no usable name, the
 people with `--crm-person-id` (repeatable). Name search results with
 `--people-json` or `--people-file`: a JSON list of objects. Each object needs a
 `ref`, and can have `full_name`, `first_name`, `last_name`, `company_name`,
-`company_domain` and `linkedin_url`.
+`company_domain` and `linkedin_url`. A `ref` is a stable ID that is unique in the
+organization, such as the search result ID. Do not use a row index: a second start
+with the same `ref` replaces the first person's lookup.
 
 ```bash
 ac agentic contact start --crm-person-id <uuid> \
