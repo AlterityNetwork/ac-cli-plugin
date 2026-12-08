@@ -4261,3 +4261,35 @@ output prints the URL, the time of the last deep dive, an Experience table
 (Title, Company, Kind, Start, End) and an Affiliations table (Kind, Name, Role,
 Current, Source). A cache miss returns 404; a URL that is not a LinkedIn profile
 returns 422. See `agentic-runs.md` for the deep dive.
+
+
+### Agentic Contact
+
+#### `ac agentic contact start`
+
+Starts one lookup run of work emails for up to 100 people.
+
+| Flag | Type | Required | Purpose |
+|---|---|---|---|
+| `--crm-person-id` | UUID, repeatable | One person is required | A CRM person to look up. |
+| `--people-json` | JSON list | One person is required | Search-result people. Each has a `ref`. |
+| `--people-file` | Path | One person is required | A file with the same JSON list. Not with `--people-json`. |
+| `--idempotency-key` | String | No | Delivery identity. A fresh one is minted when not given. |
+| `--json` | Boolean | No | Print the raw answer or a structured error. |
+
+The command posts to `/api/v1/people-contact/lookups`. Human output prints the
+run ID (or "No run started"), a Started table and a Not lookupable table with a
+reason. It exits 0 when some people are not lookupable.
+
+#### `ac agentic contact status`
+
+Reads the lookup status and the email of up to 100 people.
+
+| Flag | Type | Required | Purpose |
+|---|---|---|---|
+| `--crm-person-id` | UUID, repeatable | One id or ref is required | A CRM person to read. |
+| `--ref` | String, repeatable | One id or ref is required | The `ref` of a search-result person. |
+| `--json` | Boolean | No | Print the raw answer or a structured error. |
+
+The command reads `/api/v1/people-contact/lookups`. Human output prints a table
+of Ref, CRM person, Status, Email and Run.
