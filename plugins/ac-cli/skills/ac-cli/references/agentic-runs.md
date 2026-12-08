@@ -375,3 +375,27 @@ ac agentic runs start --key people.enrich \
 When the Run ends, read the result with `ac agentic people profile`. When the
 deep dive cannot run, for example because the Run knows no usable name, the
 `affiliations` field state is `failed` and nothing is stored.
+
+## Find work emails
+
+`ac agentic contact start` starts one lookup run for up to 100 people. Name CRM
+people with `--crm-person-id` (repeatable). Name search results with
+`--people-json` or `--people-file`: a JSON list of objects. Each object needs a
+`ref`, and can have `full_name`, `first_name`, `last_name`, `company_name`,
+`company_domain` and `linkedin_url`.
+
+```bash
+ac agentic contact start --crm-person-id <uuid> \
+  --people-json '[{"ref":"r1","full_name":"Ada Lovelace","company_domain":"example.com"}]' --json
+ac agentic contact status --crm-person-id <uuid> --ref r1 --json
+```
+
+The start answers `run_id`, `started` and `not_lookupable`. `run_id` is null
+when nobody can be looked up. A person that cannot be looked up has a reason:
+`no_name`, `no_company_or_linkedin` or `not_in_crm`. The command still exits 0.
+The CLI mints a fresh `Idempotency-Key` for each start. Pass `--idempotency-key`
+to repeat one start.
+
+`status` answers one item for each person: `status` is `none`, `finding`,
+`found`, `not_found` or `failed`. `email` is set when the status is `found`.
+Poll `status` until no item is `finding`.
