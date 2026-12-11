@@ -148,36 +148,6 @@ ac admin platform-activity users [--start-date 2026-01-01] [--end-date 2026-03-2
 ac admin platform-activity user <user-id> [--start-date 2026-01-01] [--end-date 2026-03-23] [--org-id <id>]
 ```
 
-## Searches: Sonar (legacy) and Headhunter (legacy)
-
-Cross-org analytics. Responses are PII-scrubbed: people rows omit names, emails, LinkedIn URLs, avatars, free-text summaries; only role, country, quality scores remain. `trigger_data` on runs is sanitized the same way.
-
-```bash
-ac admin searches summary [--source sonar|headhunter|both] \
-  [--start-date 2026-04-01] [--end-date 2026-04-27] \
-  [--org-id <id>...] [--user-id <id>...]
-
-ac admin searches runs [--source sonar|headhunter|both] \
-  [--org-id <id>...] [--user-id <id>...] [--status completed|failed|running|pending] \
-  [-q "VPs of Eng"] [--limit 25] [--offset 0] [--all]
-
-ac admin searches run <run-id>
-
-ac admin searches companies [--source sonar|headhunter|both] \
-  [--org-id <id>...] [--user-id <id>...] [-q "acme"] \
-  [--limit 25] [--offset 0] [--all]
-
-ac admin searches people [--source headhunter] \
-  [--org-id <id>...] [--user-id <id>...] [--limit 25] [--offset 0] [--all]
-```
-
-Notes:
-- `--org-id` and `--user-id` are repeatable for multi-value filters.
-- `--all` walks every page (page-size 100) and emits a single JSON array. Capped at 50,000 items — narrow filters if you hit the cap.
-- Pipe with `--json | jq` for ad-hoc analysis. Examples:
-  - `ac admin searches summary --source headhunter --json | jq '.success_rate'`
-  - `ac admin searches runs --status failed --all | jq 'group_by(.organization_id) | map({org: .[0].organization_id, count: length})'`
-
 ## Legal Documents
 
 ```bash

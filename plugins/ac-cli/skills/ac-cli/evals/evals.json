@@ -95,35 +95,6 @@
       ]
     },
     {
-      "id": 6,
-      "prompt": "I uploaded a CSV for workflow wf-abc. Show me the companies it discovered and add the first batch to our CRM.",
-      "expected_output": "List discovered companies (--json so ids can be parsed), then add-to-crm.",
-      "assertions": [
-        {
-          "name": "lists_with_json",
-          "type": "command_matches",
-          "text": "`ac workflows run-companies list wf-abc` includes `--json`"
-        },
-        {
-          "name": "adds_to_crm",
-          "type": "command_matches",
-          "text": "`ac workflows run-companies add-to-crm wf-abc --company-ids`"
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "prompt": "Workflow wf-xyz found some people. Preview company matches for person IDs p1 and p2, then add them to CRM.",
-      "expected_output": "company-match-preview must run BEFORE add-to-crm (dry-run-first pattern).",
-      "assertions": [
-        {
-          "name": "preview_before_commit",
-          "type": "command_sequence",
-          "text": "Sequence: `ac workflows run-people company-match-preview wf-xyz --person-ids p1,p2` then `ac workflows run-people add-to-crm wf-xyz --person-ids p1,p2`"
-        }
-      ]
-    },
-    {
       "id": 8,
       "prompt": "Give me an analytics overview for this month and then drill into AI usage by model.",
       "expected_output": "Two commands with matching --start-date covering the current month.",
@@ -290,18 +261,6 @@
           "name": "reject_action_regenerate",
           "type": "command_matches",
           "text": "`ac sequences outbox reject` with `--action regenerate` and `--reason` mentioning formal/tone"
-        }
-      ]
-    },
-    {
-      "id": 75,
-      "prompt": "Archive old workflow runs run-a and run-b for workflow wf-daily, then restore run-a.",
-      "expected_output": "Archives both run IDs with confirmation skipped, then restores run-a with confirmation skipped.",
-      "assertions": [
-        {
-          "name": "archive_then_restore_runs",
-          "type": "command_sequence",
-          "text": "`ac workflows runs archive wf-daily run-a run-b` with `--yes`, then `ac workflows runs restore wf-daily run-a` with `--yes`"
         }
       ]
     },
@@ -579,23 +538,6 @@
           "name": "subscription_create",
           "type": "command_matches",
           "text": "`ac admin subscriptions create` with `--org-id o-42`, `--plan-id plan-pro`, `--billing-period monthly`, `--started-at 2026-04-28`"
-        }
-      ]
-    },
-    {
-      "id": 44,
-      "prompt": "How many failed Sonar (legacy) searches did each org have in the last 7 days? Pipe through jq for grouping.",
-      "expected_output": "Uses `ac admin searches runs --source sonar --status failed --start-date <7d-ago> --all` and pipes via jq for group_by org.",
-      "assertions": [
-        {
-          "name": "searches_runs_filtered",
-          "type": "command_matches",
-          "text": "`ac admin searches runs` with `--source sonar`, `--status failed`, `--all`"
-        },
-        {
-          "name": "jq_group_by",
-          "type": "command_matches",
-          "text": "Pipes to `jq` with `group_by` to aggregate per org"
         }
       ]
     },
@@ -1079,7 +1021,7 @@
     },
     {
       "id": 84,
-      "prompt": "Start a run of AgencyCore agentic definition 7c2f1a90-3b44-4f2e-9a10-88d1e6c4b512 with the input {\"query\":\"series B fintech\"} and JSON output. Use the agentic run starter, not the ac workflows runtime.",
+      "prompt": "Start a run of AgencyCore agentic definition 7c2f1a90-3b44-4f2e-9a10-88d1e6c4b512 with the input {\"query\":\"series B fintech\"} and JSON output. Use the agentic run starter.",
       "expected_output": "Starts the definition with ac agentic runs start, passing the definition id, the exact input and JSON output.",
       "assertions": [
         {
