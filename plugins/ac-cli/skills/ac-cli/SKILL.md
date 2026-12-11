@@ -315,15 +315,9 @@ ac crm deals list --stage qualified --json | jq -r '.[].id'
 # Counts
 ac crm people list --company-id abc123 --json | jq length
 
-# Aggregations
-ac admin onboarding list --json \
-  | jq 'group_by(.status) | map({status: .[0].status, count: length})'
-
 # Subset of fields
 ac crm engagement-dashboard --json | jq '{open_rate, click_rate, reply_rate}'
 ```
-
-`--all` walks every page (page-size 100) and emits a single JSON array; capped at 50,000 items — narrow filters if you hit the cap.
 
 ---
 
