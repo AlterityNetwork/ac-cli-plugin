@@ -4,10 +4,10 @@ description: >
   AgencyCore platform via `ac` CLI: CRM (companies, contacts, deals, pipelines,
   activities, follow-ups, communications, lists, imports, engagement); sequence
   automation (Sequences app sequences, recipients, outbox drafts, inbox
-  replies, signals, battlecards, playbooks, cold emails); workflows (runs,
-  presets, CSV, discovered companies/people); admin (users,
+  replies, signals, battlecards, playbooks, cold emails); workflows (CSV
+  parsing); admin (users,
   organizations, queues, failed jobs, customer onboarding, AI/app/platform
-  usage, cross-org Sonar (legacy)/Headhunter (legacy) searches, legal docs, subscriptions);
+  usage, legal docs, subscriptions);
   platform (file/image upload, knowledge base PDF resources, apps,
   agentic saved searches, prospect review, Outreach agent campaigns, web chat conversations, writing styles, Nylas email, profiles,
   environment switching). Use when user mentions "ac"/"AgencyCore", any record
@@ -20,8 +20,8 @@ when_to_use: >
   "battlecard", "signal"; "inbox", "needs a reply", "waiting for a reply",
   "reply on LinkedIn", "reply by email", "AI draft a reply", "mark done";
   "Outreach", "Outreach campaign", "Envoy" (the old name of Outreach), "enrollment", "Review queue";
-  "schedule a saved search", "cron", "preset", "discovered",
-  "csv parse"; admin ops on users/orgs/queues/onboarding/usage/searches/legal/
+  "schedule a saved search", "cron",
+  "csv parse"; admin ops on users/orgs/queues/onboarding/usage/legal/
   subscriptions; "saved search", "prospect review", "watch prospect", "dismiss prospect",
   "knowledge base", "upload PDF", "writing style",
   "web chat conversation", "Nylas", "install app", "switch env"; ids like wf-*/seq-*.
@@ -123,8 +123,8 @@ For the command list of a domain, **read the matching reference file** before co
 | CRM | companies, people, deals, activities, communications, lists, import, search, dashboards, signals (buying signals) | [`references/crm.md`](references/crm.md) |
 | Inbox (`ac inbox`) | one row per person for email and LinkedIn, timeline, done, read state, intent, reply, new message, AI draft, Sent/Drafts/Scheduled, badge counts | [`references/inbox.md`](references/inbox.md) |
 | Sequences (`ac sequences`; it is not the Outreach agent app) | sequences, steps, recipients, outbox (drafts), inbox (replies), battlecards, playbooks, recipient sales signals | [`references/sequences.md`](references/sequences.md) |
-| Workflows | runs, presets, CSV, discovered companies/people | [`references/workflows.md`](references/workflows.md) |
-| Admin | users, orgs, copilots, queues, onboarding, app/AI/platform usage, cross-org searches, legal docs, subscriptions, plans, entitlement grants, credit prices, intelligence (global intel_companies/intel_people viewer + CRUD), CRM hard-delete, impersonation sessions (requires `superadmin`) | [`references/admin.md`](references/admin.md) |
+| Workflows | CSV parsing | [`references/workflows.md`](references/workflows.md) |
+| Admin | users, orgs, copilots, queues, onboarding, app/AI/platform usage, legal docs, subscriptions, plans, entitlement grants, credit prices, intelligence (global intel_companies/intel_people viewer + CRUD), CRM hard-delete, impersonation sessions (requires `superadmin`) | [`references/admin.md`](references/admin.md) |
 | Platform | agentic saved searches, prospect review, Outreach agent app strategies, campaigns, enrollments and their research, the organization stop, email drafts and the replies to Outreach messages (`ac agentic outreach strategies|campaigns|enrollments|organization|drafts|replies`), web chat conversations, organization analytics, Launchpad preferences, files/images, apps, writing styles, Nylas email, resources, profiles, notifications | [`references/platform.md`](references/platform.md) |
 | Agentic Definitions and Runs | Start a startable definition by key (`ac agentic definitions startable`); start one definition; read Run identity, detail and children on agentic-platform; read one person's cached work history and affiliations (`ac agentic people profile`); find work emails (`ac agentic contact start`, `ac agentic contact status`) | [`references/agentic-runs.md`](references/agentic-runs.md) |
 | Auth & Env | login, logout, whoami, health, env list/show/use | [`references/auth-env.md`](references/auth-env.md) |
@@ -151,7 +151,7 @@ These misroutes happen often. **Read this table FIRST** before composing any `ac
 
 | User says | Correct command | Wrong guesses to avoid |
 |-----------|----------------|------------------------|
-| "start a run of an agentic definition (agent or workflow definition ID)" | `ac agentic runs start --definition <definition-id>` | `ac workflows runs create <workflow-id>` — a different runtime that takes a workflow ID, not an agentic definition ID |
+| "start a run of an agentic definition (agent or workflow definition ID)" | `ac agentic runs start --definition <definition-id>` | `ac workflows …` (it only parses CSV files) |
 | "saved search" / "repeat this search" | `ac agentic saved-searches …` (name the product with `--key`) | `ac platform agentic-saved-searches` · `ac workflows schedules` (does not exist; schedule a Signals saved search with `ac agentic saved-searches schedule set`) |
 | "my scheduled searches stopped running" / "Signals schedules paused" | `ac agentic saved-searches schedule paused`, then `ac agentic saved-searches schedule resume` (a schedule pauses after a period with no activity in the organization, 30 days by default) | `schedule set` on each search one by one · `ac workflows schedules …` |
 | "switch / change active organization to X" | `ac profiles set-organization X` | `ac env use` (envs are local/staging/production) · `ac admin orgs` (manages records) · `ac apps … --org-id` (per-app) |
@@ -249,15 +249,6 @@ Standard 5-field (`minute hour dom month dow`):
 ac agentic saved-searches schedule set <saved-search-id> --cron "0 9 * * 1-5" --timezone America/New_York
 ```
 
-### JSON input for workflows
-```bash
---input '{"company_id": "abc123", "mode": "incremental"}'
---config '{"batch_size": 50}'
-```
-
-### Workflow ID is positional
-All `ac workflows ...` subcommands take `<workflow-id>` as their first positional arg.
-
 ### Org auto-resolution
 `ac apps ...` resolves `--org-id` from your session. Only pass `--org-id` to operate on a different org.
 
@@ -275,7 +266,6 @@ Before any irreversible mutation, prefer the preview/list command first.
 |----------|---------------|
 | `ac crm import commit --preview-file <preview.json>` | `ac crm import preview --file <path> --json > preview.json` |
 | `ac sequences sequences launch <id>` | `ac sequences sequences impact-preview <id> --step-id <id>` |
-| `ac workflows run-people add-to-crm` | `ac workflows run-people company-match-preview` |
 | Any `delete` | `get` / `list` to confirm target id |
 
 ### Skipping confirmations (scripts/agents)
@@ -326,8 +316,8 @@ ac crm deals list --stage qualified --json | jq -r '.[].id'
 ac crm people list --company-id abc123 --json | jq length
 
 # Aggregations
-ac admin searches runs --status failed --all \
-  | jq 'group_by(.organization_id) | map({org: .[0].organization_id, count: length})'
+ac admin onboarding list --json \
+  | jq 'group_by(.status) | map({status: .[0].status, count: length})'
 
 # Subset of fields
 ac crm engagement-dashboard --json | jq '{open_rate, click_rate, reply_rate}'
@@ -339,7 +329,7 @@ ac crm engagement-dashboard --json | jq '{open_rate, click_rate, reply_rate}'
 
 ## Common Workflows (Core 6)
 
-The other 9 multi-step recipes live in [`references/workflows-recipes.md`](references/workflows-recipes.md).
+The other 7 multi-step recipes live in [`references/workflows-recipes.md`](references/workflows-recipes.md).
 
 > **Multi-step execution rule**: when a user request maps to a recipe with N steps, run **all N steps in one response** (chain them in a single bash invocation with `&&` if outputs feed forward, or run sequentially). Do not stop after the first step and ask the user "ready for the next step?" — chain the whole flow, then summarize results.
 

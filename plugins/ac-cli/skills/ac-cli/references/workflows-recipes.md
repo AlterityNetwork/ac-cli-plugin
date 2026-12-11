@@ -24,30 +24,6 @@ ac sequences inbox reply <thread-id> --body "Thanks for your interest!"
 ac sequences inbox complete <thread-id>
 ```
 
-## Workflows: Trigger and monitor a run
-
-```bash
-ac workflows runs create <workflow-id> --input '{"param":"value"}' --json
-ac workflows runs get <workflow-id> <run-id> --json
-ac workflows runs logs <workflow-id> <run-id> --json
-```
-
-## Workflows: Parse CSV and review discovered companies
-
-```bash
-# 1. Parse the CSV
-ac workflows csv-parse leads.csv --json
-
-# 2. Trigger a run that discovers companies
-ac workflows runs create <workflow-id> --input '{"source":"csv"}' --json
-
-# 3. List discovered companies
-ac workflows run-companies list <workflow-id> --json
-
-# 4. Add promising ones to CRM
-ac workflows run-companies add-to-crm <workflow-id> --company-ids id1,id2
-```
-
 ## Signals: search for signals on a list of companies
 
 ```bash
@@ -64,25 +40,6 @@ ac agentic runs start --key people.search \
   --input '{"query":"Heads of marketing","filters":{"companies":["Acme","Globex"],"target":10}}' --json
 ac agentic runs start --key company.enrich \
   --input '{"subjects":[{"kind":"domain","value":"acme.com"}]}' --json
-```
-
-## Workflows: Review and import discovered people
-
-```bash
-# 1. List discovered people
-ac workflows run-people list <workflow-id> --json
-
-# 2. Preview company matches BEFORE importing
-ac workflows run-people company-match-preview <workflow-id> --person-ids id1,id2
-
-# 3. (optional) Search for a specific company match
-ac workflows run-people company-search <workflow-id> --query "acme"
-
-# 4. Add to CRM (optionally with overrides)
-ac workflows run-people add-to-crm <workflow-id> --person-ids id1,id2
-
-# 5. Verify count
-ac workflows run-people crm-count <workflow-id>
 ```
 
 ## Admin: Check AI token usage
