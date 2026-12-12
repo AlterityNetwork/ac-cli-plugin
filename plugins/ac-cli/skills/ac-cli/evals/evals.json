@@ -817,7 +817,7 @@
     },
     {
       "id": 73,
-      "prompt": "Sonar (legacy) found a bunch of companies and they auto-landed in our CRM. Mark companies c1, c2, and c3 as human-approved, then show me the companies still waiting for approval.",
+      "prompt": "Company Search added a bunch of companies and they landed in our CRM. Mark companies c1, c2, and c3 as human-approved, then show me the companies still waiting for approval.",
       "expected_output": "Bulk-approve via `ac crm companies approve --ids c1,c2,c3`, then list unapproved with `ac crm companies list --unapproved`.",
       "assertions": [
         {

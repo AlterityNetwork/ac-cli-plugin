@@ -75,7 +75,7 @@ For domain-scoped quick references (just the common commands per domain), see:
 | `--limit` | int | 100 | Max results to return |
 | `--offset` | int | 0 | Skip this many results |
 | `--approved` / `--unapproved` | flag | -- | Filter by approval state (human-vetted vs not yet approved) |
-| `--added-by-type` | str | -- | Filter by who added: `agent` matches rows that the legacy Sonar and Headhunter apps added, the only writers of agent provenance. `user` matches every other row: manual, CSV, and rows that Signals, Company Search or People Search added |
+| `--added-by-type` | str | -- | Filter by who added: `agent` matches rows that carry agent provenance (`discovered_via_agent` set). `user` matches every other row: manual, CSV, and rows that Signals, Company Search or People Search added |
 | `--added-by-user` | str | -- | Filter to records added by a specific user ID |
 | `--lead-score-min` | int | -- | Minimum lead score (1-10); returns companies with `lead_score >= value`. Omit to include all companies |
 | `--signal-type` | str | -- | Companies with at least one live signal of this type (e.g. `hiring`, `funding`) |
@@ -148,7 +148,7 @@ soft delete to them and the response reports `deleted_people_count`.
 | `--note` | str | no | Optional free-text note. Saved as a `crm_activities` row (`type=note`, `source_app=manual`) per company. |
 | `--json` | flag | no | Output raw JSON |
 
-Bulk-capable. Stamps `approved_by` / `approved_at` and (with `--note`) writes a note activity per company. Backs the Actioned button in Sonar (legacy) and Company Search. Any of {note, manual outbound comm, list-add, sequence-enrol} also stamps `approved_*` implicitly. This command is the explicit version.
+Bulk-capable. Stamps `approved_by` / `approved_at` and (with `--note`) writes a note activity per company. Backs the Actioned button in Company Search. Any of {note, manual outbound comm, list-add, sequence-enrol} also stamps `approved_*` implicitly. This command is the explicit version.
 
 #### `ac crm companies enrich <url>`
 | Flag | Type | Required | Description |
@@ -170,7 +170,7 @@ Provider-agnostic autofill. Returns `{ data, source }`. `source` is the provider
 | `--limit` | int | 100 | Max results |
 | `--offset` | int | 0 | Skip results |
 | `--approved` / `--unapproved` | flag | -- | Filter by approval state (human-vetted vs not yet approved) |
-| `--added-by-type` | str | -- | Filter by who added: `agent` matches rows that the legacy Sonar and Headhunter apps added, the only writers of agent provenance. `user` matches every other row: manual, CSV, and rows that Signals, Company Search or People Search added |
+| `--added-by-type` | str | -- | Filter by who added: `agent` matches rows that carry agent provenance (`discovered_via_agent` set). `user` matches every other row: manual, CSV, and rows that Signals, Company Search or People Search added |
 | `--added-by-user` | str | -- | Filter to records added by a specific user ID |
 | `--json` | flag | off | Output raw JSON |
 
@@ -238,7 +238,7 @@ Bulk upserts people from a JSON file. The file must contain a JSON array of pers
 | `--note` | str | no | Optional free-text note. Saved as a CRM activity per person. |
 | `--json` | flag | no | Output raw JSON |
 
-Bulk-capable. Stamps `approved_by` / `approved_at` and (with `--note`) writes a note activity per person. Backs the Mark done button in Headhunter (legacy) and People Search. Any of {note, manual outbound comm, list-add, sequence-enrol} also stamps `approved_*` implicitly. This command is the explicit version.
+Bulk-capable. Stamps `approved_by` / `approved_at` and (with `--note`) writes a note activity per person. Backs the Mark done button in People Search. Any of {note, manual outbound comm, list-add, sequence-enrol} also stamps `approved_*` implicitly. This command is the explicit version.
 
 ---
 
