@@ -290,18 +290,13 @@
     },
     {
       "id": 21,
-      "prompt": "Upload our new company logo from ./logo.png to the organization logos category, then install the 'analytics-pro' app for our org.",
-      "expected_output": "files images upload → apps install.",
+      "prompt": "Upload our new company logo from ./logo.png to the organization logos category.",
+      "expected_output": "Runs `ac files images upload`.",
       "assertions": [
         {
           "name": "image_upload_correct_category",
           "type": "command_matches",
           "text": "`ac files images upload` with `logo.png` and `--category organization_logos`"
-        },
-        {
-          "name": "app_install",
-          "type": "command_matches",
-          "text": "`ac apps install analytics-pro`"
         }
       ]
     },
@@ -449,30 +444,6 @@
           "name": "oauth_start_google",
           "type": "command_matches",
           "text": "`ac nylas oauth-start --provider google`"
-        }
-      ]
-    },
-    {
-      "id": 34,
-      "prompt": "Install the 'analytics-pro' app for my org, then list its config.",
-      "expected_output": "install → configs in order.",
-      "assertions": [
-        {
-          "name": "install_then_configs",
-          "type": "command_sequence",
-          "text": "Sequence: `ac apps install analytics-pro`, `ac apps configs analytics-pro`"
-        }
-      ]
-    },
-    {
-      "id": 35,
-      "prompt": "Uninstall the 'sample-app' from our current org.",
-      "expected_output": "Runs `ac apps uninstall sample-app`.",
-      "assertions": [
-        {
-          "name": "app_uninstall",
-          "type": "command_matches",
-          "text": "`ac apps uninstall sample-app`"
         }
       ]
     },
@@ -769,18 +740,6 @@
           "name": "plan_create_pricing",
           "type": "command_matches",
           "text": "`ac admin (subscription-plans|plans) create --slug starter` with `--monthly-price-cents 900` and `--annual-price-cents 9900`"
-        }
-      ]
-    },
-    {
-      "id": 66,
-      "prompt": "Update the API key config of the analytics-pro app to a new value.",
-      "expected_output": "Runs `ac apps update-config analytics-pro api_key --value <new>`.",
-      "assertions": [
-        {
-          "name": "app_update_config",
-          "type": "command_matches",
-          "text": "`ac apps update-config analytics-pro api_key --value`"
         }
       ]
     },

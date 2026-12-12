@@ -8,11 +8,11 @@ description: >
   parsing); admin (users,
   organizations, queues, failed jobs, customer onboarding, AI/app/platform
   usage, legal docs, subscriptions);
-  platform (file/image upload, knowledge base PDF resources, apps,
+  platform (file/image upload, knowledge base PDF resources,
   agentic saved searches, prospect review, Outreach agent campaigns, web chat conversations, writing styles, Nylas email, profiles,
   environment switching). Use when user mentions "ac"/"AgencyCore", any record
   (deal, contact, sequence, draft, queue), wants to draft a cold email, schedule
-  a saved search, upload a PDF to the knowledge base, install an app, switch envs,
+  a saved search, upload a PDF to the knowledge base, switch envs,
   check queue health, onboard a customer, or script AgencyCore with JSON+jq.
 when_to_use: >
   Fires on: "ac"/"AgencyCore"; CRM verbs on companies/contacts/deals/activities;
@@ -24,7 +24,7 @@ when_to_use: >
   "csv parse"; admin ops on users/orgs/queues/onboarding/usage/legal/
   subscriptions; "saved search", "prospect review", "watch prospect", "dismiss prospect",
   "knowledge base", "upload PDF", "writing style",
-  "web chat conversation", "Nylas", "install app", "switch env"; ids like seq-*.
+  "web chat conversation", "Nylas", "switch env"; ids like seq-*.
   Run install+auth first if not done.
 allowed-tools:
   - Bash(ac *)
@@ -125,7 +125,7 @@ For the command list of a domain, **read the matching reference file** before co
 | Sequences (`ac sequences`; it is not the Outreach agent app) | sequences, steps, recipients, outbox (drafts), inbox (replies), battlecards, playbooks, recipient sales signals | [`references/sequences.md`](references/sequences.md) |
 | Workflows | CSV parsing | [`references/workflows.md`](references/workflows.md) |
 | Admin | users, orgs, copilots, queues, onboarding, app/AI/platform usage, legal docs, subscriptions, plans, entitlement grants, credit prices, intelligence (global intel_companies/intel_people viewer + CRUD), CRM hard-delete, impersonation sessions (requires `superadmin`) | [`references/admin.md`](references/admin.md) |
-| Platform | agentic saved searches, prospect review, Outreach agent app strategies, campaigns, enrollments and their research, the organization stop, email drafts and the replies to Outreach messages (`ac agentic outreach strategies|campaigns|enrollments|organization|drafts|replies`), web chat conversations, organization analytics, Launchpad preferences, files/images, apps, writing styles, Nylas email, resources, profiles, notifications | [`references/platform.md`](references/platform.md) |
+| Platform | agentic saved searches, prospect review, Outreach agent app strategies, campaigns, enrollments and their research, the organization stop, email drafts and the replies to Outreach messages (`ac agentic outreach strategies|campaigns|enrollments|organization|drafts|replies`), web chat conversations, organization analytics, Launchpad preferences, files/images, writing styles, Nylas email, resources, profiles, notifications | [`references/platform.md`](references/platform.md) |
 | Agentic Definitions and Runs | Start a startable definition by key (`ac agentic definitions startable`); start one definition; read Run identity, detail and children on agentic-platform; read one person's cached work history and affiliations (`ac agentic people profile`); find work emails (`ac agentic contact start`, `ac agentic contact status`) | [`references/agentic-runs.md`](references/agentic-runs.md) |
 | Auth & Env | login, logout, whoami, health, env list/show/use | [`references/auth-env.md`](references/auth-env.md) |
 
@@ -154,7 +154,7 @@ These misroutes happen often. **Read this table FIRST** before composing any `ac
 | "start a run of an agentic definition (agent or workflow definition ID)" | `ac agentic runs start --definition <definition-id>` | `ac workflows …` (it only parses CSV files) |
 | "saved search" / "repeat this search" | `ac agentic saved-searches …` (name the product with `--key`) | `ac platform agentic-saved-searches` · `ac workflows schedules` (does not exist; schedule a Signals saved search with `ac agentic saved-searches schedule set`) |
 | "my scheduled searches stopped running" / "Signals schedules paused" | `ac agentic saved-searches schedule paused`, then `ac agentic saved-searches schedule resume` (a schedule pauses after a period with no activity in the organization, 30 days by default) | `schedule set` on each search one by one · `ac workflows schedules …` |
-| "switch / change active organization to X" | `ac profiles set-organization X` | `ac env use` (envs are local/staging/production) · `ac admin orgs` (manages records) · `ac apps … --org-id` (per-app) |
+| "switch / change active organization to X" | `ac profiles set-organization X` | `ac env use` (envs are local/staging/production) · `ac admin orgs` (manages records) |
 | "delete the 3 people IDs p-100, p-101, p-102" / any list of 2+ ids | `ac crm people bulk-delete --ids p-100,p-101,p-102` (single call, comma-separated) | NEVER loop `ac crm people delete <id>` per-id — even with `AC_YES=1`, this is wrong because (a) bulk-delete exists, (b) the loop is non-atomic |
 | "fetch these people IDs" / read multiple known person IDs | `ac crm people by-ids --ids p-100,p-101,p-102` (add `--include-deleted` when soft-deleted records are requested) | looping `ac crm people get <id>` — the batch read exists and preserves caller order |
 | "JSON file of people, bulk upsert / import" | `ac crm people bulk-upsert --file <path>` | `ac crm import preview --file <path>` is for the CSV-style CRM import flow; for a JSON file of people use `bulk-upsert` |
@@ -248,9 +248,6 @@ Standard 5-field (`minute hour dom month dow`):
 ```bash
 ac agentic saved-searches schedule set <saved-search-id> --cron "0 9 * * 1-5" --timezone America/New_York
 ```
-
-### Org auto-resolution
-`ac apps ...` resolves `--org-id` from your session. Only pass `--org-id` to operate on a different org.
 
 ### Upload constraints
 - Images (`ac files images upload`): max 1 MB; .jpg/.jpeg/.png/.gif/.webp/.svg/.avif
@@ -425,7 +422,6 @@ ac login --email "..." --password "..."   # Re-auth on the new env
 | `ac --json` parse error in jq | Confirm exit code; on non-zero the body is `{"error": true, ...}` not your expected shape |
 | Image upload fails | File >1 MB or unsupported format (.jpg/.jpeg/.png/.gif/.webp/.svg/.avif) |
 | Resource upload fails | File >10 MB or unsupported format (.pdf/.txt/.md/.docx); `--name` is required |
-| App install returns 409 | Already installed for this org |
 | Nylas OAuth fails | Browser must reach the redirect; ensure network allows OAuth flows |
 | No drafts in outbox | Sequence must be launched and steps must have generated drafts |
 | Reject fails | `--action` must be `regenerate`, `remove_recipient`, `skip_send`, or `manual_edit` |
