@@ -585,21 +585,6 @@ ac files images delete <r2-object-key> [--yes]
 Categories: `avatars`, `organization_logos`, `crm_company_logos`, `general_images`, `apps_assets`
 Formats: .jpg, .jpeg, .png, .gif, .webp, .svg, .avif (max 1 MB)
 
-## Apps
-
-```bash
-ac apps list [--org-id <id>] [--include-inactive] [--limit 100]
-ac apps install <app-slug> [--org-id <id>]
-ac apps uninstall <app-slug> [--org-id <id>] [--yes]
-ac apps usage <app-slug> [--org-id <id>]
-ac apps usage-event <app-slug> --event-type "page_view" [--metadata '{"page":"dashboard"}']
-ac apps configs <app-slug> [--org-id <id>] [--no-mask-secrets]
-ac apps update-config <app-slug> <config-key> --value "new-value" [--org-id <id>]
-ac apps delete-config <app-slug> <config-key> [--org-id <id>] [--yes]
-```
-
-`--org-id` auto-resolves from your login session — only specify it when operating on a different org.
-
 ## Writing Styles
 
 ```bash

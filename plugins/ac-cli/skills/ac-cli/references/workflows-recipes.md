@@ -94,16 +94,11 @@ ac admin queues stats --json
 ac admin queues queue-stats <queue-name> --json
 ```
 
-## Platform: Upload image, install app, train writing style
+## Platform: Upload image, train writing style
 
 ```bash
 # Upload an organization logo
 ac files images upload ./logo.png --category organization_logos --json
-
-# Install and configure an app
-ac apps install my-app --json
-ac apps configs my-app --json
-ac apps update-config my-app api_key --value "sk-..." --json
 
 # Train a writing style
 ac styles create --name "Sales Outreach" --sample-email "Hi Jane, I noticed your team..." --json
