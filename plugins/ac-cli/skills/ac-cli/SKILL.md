@@ -24,7 +24,7 @@ when_to_use: >
   "csv parse"; admin ops on users/orgs/queues/onboarding/usage/legal/
   subscriptions; "saved search", "prospect review", "watch prospect", "dismiss prospect",
   "knowledge base", "upload PDF", "writing style",
-  "web chat conversation", "Nylas", "install app", "switch env"; ids like wf-*/seq-*.
+  "web chat conversation", "Nylas", "install app", "switch env"; ids like seq-*.
   Run install+auth first if not done.
 allowed-tools:
   - Bash(ac *)
