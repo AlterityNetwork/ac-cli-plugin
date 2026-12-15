@@ -1,19 +1,15 @@
 ---
 name: ac-cli
 description: >
-  AgencyCore platform via `ac` CLI: CRM (companies, contacts, deals, pipelines,
-  activities, follow-ups, communications, lists, imports, engagement); sequence
-  automation (Sequences app sequences, recipients, outbox drafts, inbox
+  AgencyCore platform via the `ac` CLI: CRM (companies, contacts, deals,
+  pipelines, activities, follow-ups, communications, lists, imports,
+  engagement); sequence automation (sequences, recipients, outbox drafts, inbox
   replies, signals, battlecards, playbooks, cold emails); workflows (CSV
-  parsing); admin (users,
-  organizations, queues, failed jobs, customer onboarding, AI/app/platform
-  usage, legal docs, subscriptions);
-  platform (file/image upload, knowledge base PDF resources,
-  agentic saved searches, prospect review, Outreach agent campaigns, web chat conversations, writing styles, Nylas email, profiles,
-  environment switching). Use when user mentions "ac"/"AgencyCore", any record
-  (deal, contact, sequence, draft, queue), wants to draft a cold email, schedule
-  a saved search, upload a PDF to the knowledge base, switch envs,
-  check queue health, onboard a customer, or script AgencyCore with JSON+jq.
+  parsing); admin (users, organizations, queues, failed jobs, customer
+  onboarding, AI/app/platform usage, legal docs, subscriptions); platform
+  (file/image upload, knowledge base PDF resources, agentic saved searches,
+  prospect review, Outreach agent campaigns, web chat conversations, writing
+  styles, Nylas email, profiles, environment switching).
 when_to_use: >
   Fires on: "ac"/"AgencyCore"; CRM verbs on companies/contacts/deals/activities;
   "draft/approve/reject email", "cold email"; "sequence", "Sequences", "playbook",
@@ -24,7 +20,8 @@ when_to_use: >
   "csv parse"; admin ops on users/orgs/queues/onboarding/usage/legal/
   subscriptions; "saved search", "prospect review", "watch prospect", "dismiss prospect",
   "knowledge base", "upload PDF", "writing style",
-  "web chat conversation", "Nylas", "switch env"; ids like seq-*.
+  "web chat conversation", "Nylas", "switch env", "queue health";
+  scripting AgencyCore with JSON+jq; ids like seq-*.
   Run install+auth first if not done.
 allowed-tools:
   - Bash(ac *)

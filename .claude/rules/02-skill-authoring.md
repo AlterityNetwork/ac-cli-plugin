@@ -7,7 +7,8 @@ paths:
 
 `plugins/ac-cli/skills/ac-cli/SKILL.md` is the live example of the frontmatter and the body
 structure. The `description` carries most of the trigger weight: third person, trigger-rich,
-at most 1024 characters.
+at most 1024 characters. Claude Code joins `description` and `when_to_use` in the skill
+listing and cuts the result at 1536 characters, so keep the two together under that.
 
 ## Rules
 
