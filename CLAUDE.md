@@ -7,7 +7,7 @@ Claude Code marketplace plugin with one unified skill (`ac-cli`) that drives the
 1. `SKILL.md` is the product. Claude reads it at runtime, so keep it accurate and tested against the latest CLI.
 2. `plugin.json` and `marketplace.json` carry the same `ac-cli` version (see Versioning).
 3. Push straight to `main`: this repo has no `staging`. Use `ALLOW_MAIN_PUSH=1 git push` to pass the inherited pre-push hook.
-4. API↔CLI parity: parent `api-cli-parity.md` (step 2). Re-derive flag tables from the Typer definitions in `ac-cli/src/ac_cli/commands/`.
+4. API↔CLI parity: parent `api-cli-parity.md` (step 2).
 
 ## Versioning
 

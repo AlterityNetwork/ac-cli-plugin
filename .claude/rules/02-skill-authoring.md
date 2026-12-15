@@ -16,7 +16,7 @@ at most 1024 characters.
 - Step 0 always runs `pip install --upgrade agencycore-cli`. Never assume the CLI is present.
 - Never expose credentials in examples: use `<company-id>`, `user@example.com`. Ask the user for credentials, then run `ac login` for them.
 - References go one level deep from `SKILL.md`. Do not chain SKILL -> A -> B. Reference files may link to each other, but the skill must not need multi-hop traversal.
-- Keep commands tested against the current `ac` version. The skill body holds orientation, cross-cutting patterns and the 6 core recipes. Flag tables and per-domain command lists live in `references/`.
+- The skill body holds orientation, cross-cutting patterns and the 6 core recipes. Flag tables and per-domain command lists live in `references/`.
 
 ## references/
 
@@ -28,4 +28,4 @@ at most 1024 characters.
 
 ## Checks
 
-Load and trigger tests: `CLAUDE.md` (Testing Changes). After an edit, run `wc -l plugins/ac-cli/skills/ac-cli/SKILL.md` (at most 500) and the eval suite.
+Load and trigger tests: `CLAUDE.md` (Testing Changes). After an edit, run `wc -l` on `SKILL.md` and the eval suite.
