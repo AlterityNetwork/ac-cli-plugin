@@ -684,6 +684,7 @@ ac notifications read-all
 ac notifications preferences                       # List type/channel preferences
 ac notifications set-preference --type mention --channel email --enabled
 ac notifications set-preference --type mention --channel in_app --disabled
+ac notifications set-preferences --type mention --type reply --disabled   # Many at once, both channels
 ac notifications signals-settings                  # Minimum score and Signals saved searches
 ac notifications set-signals-settings --min-score 70
 ac notifications set-signals-settings --mute-search <saved-search-id> --unmute-search <saved-search-id>
