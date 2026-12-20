@@ -3697,6 +3697,16 @@ List type/channel preferences.
 | `--enabled` / `--disabled` | flag | yes | Enable or disable the channel |
 | `--json` | flag | no | Raw JSON output |
 
+#### `ac notifications set-preferences`
+Set many preferences (every type on every channel) in one request. Calls `PUT /api/v1/notifications/preferences/bulk`.
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--type` | str (repeatable) | yes | Notification type (e.g. `mention`) |
+| `--channel` | enum (`in_app`\|`email`, repeatable) | no | Channels; default both |
+| `--enabled` / `--disabled` | flag | yes | Enable or disable the channels |
+| `--json` | flag | no | Raw JSON output |
+
 #### `ac notifications signals-settings`
 Show your Signals notification settings: the minimum prospect score and each Signals saved search with whether it notifies you. Calls `GET /api/v1/notifications/signals-settings`.
 
