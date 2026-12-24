@@ -79,6 +79,8 @@ For domain-scoped quick references (just the common commands per domain), see:
 | `--added-by-user` | str | -- | Filter to records added by a specific user ID |
 | `--lead-score-min` | int | -- | Minimum lead score (1-10); returns companies with `lead_score >= value`. Omit to include all companies |
 | `--signal-type` | str | -- | Companies with at least one live signal of this type (e.g. `hiring`, `funding`) |
+| `--section` | `relationships`\|`prospects` | -- | Filter by section. A company is in Relationships when any person there is marked |
+| `--has-open-opportunity` / `--no-open-opportunity` | flag | -- | Filter by open deals (a deal outside the won and lost stages) |
 | `--employee-band` | str | -- | Canonical employee-count band (e.g. `51-200`, `10001+`); sent as `employee_count_band` |
 | `--source` | str | -- | Acquisition source; matches the `sources` array (e.g. `sonar_v1`, `csv_import`) |
 | `--view` | `full`\|`options` | `full` | Projection: `full` returns the wide CRM-table shape; `options` returns the slim selector / hover-card payload (id, name, logo, industry, location, lifecycle_stage). ENG-933. |
@@ -172,6 +174,7 @@ Provider-agnostic autofill. Returns `{ data, source }`. `source` is the provider
 | `--approved` / `--unapproved` | flag | -- | Filter by approval state (human-vetted vs not yet approved) |
 | `--added-by-type` | str | -- | Filter by who added: `agent` matches rows that carry agent provenance (`discovered_via_agent` set). `user` matches every other row: manual, CSV, and rows that Signals, Company Search or People Search added |
 | `--added-by-user` | str | -- | Filter to records added by a specific user ID |
+| `--section` | `relationships`\|`prospects` | -- | Filter by section: marked people are Relationships, the rest Prospects |
 | `--json` | flag | off | Output raw JSON |
 
 #### `ac crm people get <person-id>`
@@ -230,6 +233,18 @@ Bulk upserts people from a JSON file. The file must contain a JSON array of pers
 | `--json` | flag | no | Output raw JSON |
 
 `approve` stamps the acting user as `approved_by` (human-vetted); `unapprove` clears it. Bulk-friendly. Used to vet agent-discovered people (ENG-819).
+
+#### `ac crm people mark-relationship [person-id]`
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--person-name` | str | no | Person name; resolves to an ID. Use it in place of `person-id` |
+| `--type` | enum | yes | `client`\|`former_client`\|`lost_pitch`\|`partner`\|`former_colleague`\|`other` |
+| `--json` | flag | no | Output raw JSON |
+
+Marks a person the customer already knows. Their company moves to Relationships.
+
+#### `ac crm people unmark-relationship [person-id]`
+Takes `person-id` or `--person-name`, plus `--json`. The company moves back to Prospects when nobody else there is marked.
 
 #### `ac crm people mark-actioned`
 | Flag | Type | Required | Description |
@@ -599,6 +614,14 @@ Always prefer over looping `add-member`.
 
 Single atomic call. Always prefer over looping `remove-member`.
 
+#### `ac crm lists mark-relationship <list-id>`
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--type` | enum | yes | `client`\|`former_client`\|`lost_pitch`\|`partner`\|`former_colleague`\|`other` |
+| `--json` | flag | no | Output raw JSON |
+
+Marks the list as a relationships list. Its unmarked people take the type; marked people keep theirs. The response reports `marked_people_count`.
+
 #### `ac crm lists bulk-move-members <list-id>`
 Move members from one list to another: adds to the target with server-side
 dedup, then removes from the source. Members already on the target are
@@ -653,6 +676,7 @@ CRUD on standalone buying-signal records attached to companies/people. Distinct 
 | `--company-id` | str | — | Filter by company |
 | `--company-ids` | str | — | Comma-separated company IDs |
 | `--person-id` | str | — | Filter by person |
+| `--section` | `relationships`\|`prospects` | — | Only signals on companies in this section |
 | `--limit` | int | 50 | Max results |
 | `--offset` | int | 0 | Offset |
 | `--json` | flag | — | Output raw JSON |
