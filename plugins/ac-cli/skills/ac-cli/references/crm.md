@@ -9,6 +9,7 @@ ac crm companies list [--limit 100] [--offset 0] \
   [--approved | --unapproved] [--added-by-type user|agent] [--added-by-user <user-id>] \
   [--lead-score-min 7] [--signal-type hiring] [--employee-band 51-200] [--source sonar_v1] \
   [--view full|options]  # --view options (or --lean) = slim selector payload (ENG-933)
+  [--section relationships|prospects] [--has-open-opportunity | --no-open-opportunity]
 ac crm companies get <company-id>
 ac crm companies create --name "Acme Corp" [--website https://acme.com] \
   [--industry Technology] [--lifecycle-stage lead] [--tags "hot,enterprise"]
@@ -31,7 +32,8 @@ ac crm companies enrich <url> [--provider hunter|fullenrich]   # provider-agnost
 
 ```bash
 ac crm people list [--company-id <id>] [--company-ids id1,id2] [--limit 100] \
-  [--approved | --unapproved] [--added-by-type user|agent] [--added-by-user <user-id>]
+  [--approved | --unapproved] [--added-by-type user|agent] [--added-by-user <user-id>] \
+  [--section relationships|prospects]
 ac crm people get <person-id>
 ac crm people by-ids --ids id1,id2 [--include-deleted]
 ac crm people create [--email jane@acme.com] --full-name "Jane Smith" \
@@ -40,10 +42,14 @@ ac crm people update <person-id> --current-title "CRO"
 ac crm people approve --ids id1,id2,id3           # mark human-approved (ENG-819)
 ac crm people unapprove --ids id1,id2,id3         # clear approval
 ac crm people mark-actioned --ids id1,id2,id3 [--note "..."]   # ENG-1127 Actioned (note → crm_activities)
+ac crm people mark-relationship <person-id | --person-name "Jane Smith"> --type client|former_client|lost_pitch|partner|former_colleague|other
+ac crm people unmark-relationship <person-id | --person-name "Jane Smith">
 ac crm people delete <person-id> [--yes]
 ac crm people bulk-upsert --file people.json
 ac crm people bulk-delete --ids id1,id2,id3 [--yes]
 ```
+
+> **Relationships**: a marked person is someone the customer already knows (`--type` says how). A company sits in Relationships when any person there is marked; otherwise it sits in Prospects. `--section` filters on this. `unmark-relationship` moves a company back when nobody else there is marked. `lists mark-relationship` marks the unmarked people on the list and leaves already-marked people as they are. Get output carries `section` and, for people, `relationship_type`.
 
 > **Bulk vs single rule**: when the user names **more than one** id for delete or upsert, ALWAYS use `bulk-delete --ids id1,id2,id3` or `bulk-upsert --file <path>`. Do not loop single `delete` calls — slower and breaks atomicity.
 
@@ -138,6 +144,7 @@ ac crm lists bulk-remove-members <list-id> --member-type person --ids id1,id2,id
 ac crm lists bulk-remove-members <list-id> --member-type company --ids id1,id2,id3 [--yes]
 ac crm lists bulk-move-members <list-id> --target-list-id <id> --member-type person --ids id1,id2,id3 [--yes]
 ac crm lists bulk-move-members <list-id> --target-list-id <id> --member-type company --ids id1,id2,id3 [--yes]
+ac crm lists mark-relationship <list-id> --type client|former_client|lost_pitch|partner|former_colleague|other   # marks the unmarked people on the list
 ac crm lists delete <list-id> [--yes]
 ```
 
@@ -169,7 +176,7 @@ Returns: emails sent (current/previous/change), open rate, click rate, reply rat
 
 ```bash
 ac crm signals list [--signal-type funding] [--company-id <id>] [--person-id <id>] \
-  [--company-ids id1,id2] [--limit 50] [--offset 0]
+  [--company-ids id1,id2] [--section relationships|prospects] [--limit 50] [--offset 0]
 ac crm signals get <signal-id>
 ac crm signals create --signal-type funding --description "Series B raised" \
   --company-id <id> [--signal-date 2026-05-01] [--source-url <url>] [--snippet "..."] \
