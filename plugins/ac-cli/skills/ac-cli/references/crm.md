@@ -73,6 +73,7 @@ ac crm deals create --name "Acme Enterprise" --stage qualified \
   [--expected-close-date 2026-04-15] [--tags "q2,enterprise"] \
   [--next-step-due-date 2026-04-20] [--next-step-type action|waiting|meeting]
 ac crm deals update <deal-id> --amount 75000
+ac crm deals update <deal-id> --clear-next-step-due-date   # remove the due date
 ac crm deals move <deal-id> --stage negotiation
 ac crm deals order --stage qualified --deal-ids id1,id2,id3
 ac crm deals delete <deal-id> [--yes]
