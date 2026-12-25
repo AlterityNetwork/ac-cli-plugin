@@ -65,12 +65,13 @@ ac crm people bulk-delete --ids id1,id2,id3 [--yes]
 ## Deals
 
 ```bash
-ac crm deals list [--stage qualified] [--company-id <id>] [--owner-id <id>] [--limit 100] [--offset 0]
+ac crm deals list [--stage qualified] [--company-id <id>] [--owner-id <id>] [--no-company] [--limit 100] [--offset 0]
 ac crm deals pipeline-stats            # server-side totals per currency, overall + per stage
 ac crm deals get <deal-id>
 ac crm deals create --name "Acme Enterprise" --stage qualified \
   [--amount 50000] [--currency USD] [--company-id <id>] \
-  [--expected-close-date 2026-04-15] [--tags "q2,enterprise"]
+  [--expected-close-date 2026-04-15] [--tags "q2,enterprise"] \
+  [--next-step-due-date 2026-04-20] [--next-step-type action|waiting|meeting]
 ac crm deals update <deal-id> --amount 75000
 ac crm deals move <deal-id> --stage negotiation
 ac crm deals order --stage qualified --deal-ids id1,id2,id3

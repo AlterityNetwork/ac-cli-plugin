@@ -265,6 +265,7 @@ Bulk-capable. Stamps `approved_by` / `approved_at` and (with `--note`) writes a 
 | `--stage` | str | -- | Filter by pipeline stage |
 | `--company-id` | str | -- | Filter by company |
 | `--owner-id` | str | -- | Filter by deal owner |
+| `--no-company` | flag | off | List only deals with no company |
 | `--limit` | int | 100 | Max results per page |
 | `--offset` | int | 0 | Skip results (offset pagination) |
 | `--json` | flag | off | Output raw JSON |
@@ -295,7 +296,11 @@ Server-side pipeline totals (count / value / weighted) per currency, overall and
 | `--expected-close-date` | str | no | ISO date (e.g. 2026-04-15) |
 | `--tags` | str | no | Comma-separated tags |
 | `--next-steps` | str | no | Free-text next steps |
+| `--next-step-due-date` | str | no | Due date of the next step (ISO date) |
+| `--next-step-type` | str | no | `action` (default), `waiting` or `meeting` |
 | `--json` | flag | no | Output raw JSON |
+
+A deal response carries `next_step_due_date`, `next_step_type` and `tracker_group` (`waiting_on_you`, `waiting_on_them`, `coming_up`, `closed_recently` or null). A change of stage, amount, next steps, due date or type is logged as a `stage_change` activity.
 
 #### `ac crm deals update <deal-id>`
 Same optional flags as `create`. Only provided fields are updated.
