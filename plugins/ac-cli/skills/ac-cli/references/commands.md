@@ -305,6 +305,10 @@ A deal response carries `next_step_due_date`, `next_step_type` and `tracker_grou
 #### `ac crm deals update <deal-id>`
 Same optional flags as `create`. Only provided fields are updated.
 
+| Flag | Type | Description |
+|------|------|-------------|
+| `--clear-next-step-due-date` | flag | Remove the due date of the next step. Do not use it with `--next-step-due-date` |
+
 #### `ac crm deals move <deal-id>`
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
