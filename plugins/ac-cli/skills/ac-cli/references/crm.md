@@ -49,7 +49,7 @@ ac crm people bulk-upsert --file people.json
 ac crm people bulk-delete --ids id1,id2,id3 [--yes]
 ```
 
-> **Relationships**: a marked person is someone the customer already knows (`--type` says how). A company sits in Relationships when any person there is marked; otherwise it sits in Prospects. `--section` filters on this. `unmark-relationship` moves a company back when nobody else there is marked. `lists mark-relationship` marks the unmarked people on the list and leaves already-marked people as they are. Get output carries `section` and, for people, `relationship_type`.
+> **Relationships**: a marked person is someone the customer already knows (`--type` says how). A company sits in Relationships when any person there is marked; otherwise it sits in Prospects. `--section` filters on this. `unmark-relationship` moves a company back when nobody else there is marked. `lists mark-relationship` marks the unmarked people on the list and leaves already-marked people as they are. `lists unmark-relationship` clears the list type only; people keep their marks. Get output carries `section` and, for people, `relationship_type`.
 
 > **Bulk vs single rule**: when the user names **more than one** id for delete or upsert, ALWAYS use `bulk-delete --ids id1,id2,id3` or `bulk-upsert --file <path>`. Do not loop single `delete` calls — slower and breaks atomicity.
 
@@ -147,6 +147,7 @@ ac crm lists bulk-remove-members <list-id> --member-type company --ids id1,id2,i
 ac crm lists bulk-move-members <list-id> --target-list-id <id> --member-type person --ids id1,id2,id3 [--yes]
 ac crm lists bulk-move-members <list-id> --target-list-id <id> --member-type company --ids id1,id2,id3 [--yes]
 ac crm lists mark-relationship <list-id> --type client|former_client|lost_pitch|partner|former_colleague|other   # marks the unmarked people on the list
+ac crm lists unmark-relationship <list-id>   # clears the list type; people keep their marks
 ac crm lists delete <list-id> [--yes]
 ```
 
