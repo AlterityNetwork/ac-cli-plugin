@@ -627,6 +627,9 @@ Single atomic call. Always prefer over looping `remove-member`.
 
 Marks the list as a relationships list. Its unmarked people take the type; marked people keep theirs. The response reports `marked_people_count`.
 
+#### `ac crm lists unmark-relationship <list-id>`
+Takes `--json`. Clears the list's relationship type. People on the list keep their marks.
+
 #### `ac crm lists bulk-move-members <list-id>`
 Move members from one list to another: adds to the target with server-side
 dedup, then removes from the source. Members already on the target are
